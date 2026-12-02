@@ -2,7 +2,9 @@
 // Chromium and reports: sideways scroll at any width from 320 to 1440, words missing without script,
 // text hidden or animations still running under reduced motion, text left faded in a capture that does not
 // scroll (a full-page screenshot, a link preview, print), font CDN requests, failed requests and console
-// errors. Saves a desktop, a full-page and a phone screenshot beside the folder. Exits 1 when it finds a fault.
+// errors. Notes headings whose line breaks differ under text-wrap balance and pretty, at 390 and 1440px,
+// with both versions. Saves a desktop, a full-page and a phone screenshot beside the folder. Exits 1 when it
+// finds a fault.
 //
 // Usage: node check-page.mjs <folder with index.html | http://url> [--shots <dir>]
 // Needs Playwright: `npm i -D playwright && npx playwright install chromium` in the project.
@@ -90,6 +92,56 @@ const FADED_TEXT = () => {
   return out;
 };
 
+// Every visible h1 to h3 with its lines as rendered: words grouped by the line box they sit on.
+const HEADING_LINES = () => {
+  const out = [];
+  for (const h of document.querySelectorAll("h1, h2, h3")) {
+    const style = getComputedStyle(h);
+    if (!h.getBoundingClientRect().width || style.visibility === "hidden") continue;
+    const rows = [];
+    const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      for (const m of n.data.matchAll(/\S+/g)) {
+        const r = document.createRange();
+        r.setStart(n, m.index);
+        r.setEnd(n, m.index + m[0].length);
+        const rect = r.getClientRects()[0];
+        if (!rect) continue;
+        const row = rows.find((x) => Math.abs(x.top - rect.top) < 4);
+        if (row) row.words.push(m[0]);
+        else rows.push({ top: rect.top, words: [m[0]] });
+      }
+    }
+    out.push({ text: h.textContent.trim().replace(/\s+/g, " "), wrap: style.textWrapStyle || style.textWrap, lines: rows.map((x) => x.words.join(" ")) });
+  }
+  return out;
+};
+
+// Where text-wrap balance and pretty break a heading differently, both versions, so the one that breaks at
+// phrase boundaries can be chosen by reading them, not by a blanket rule.
+async function wrapChoices(context, width) {
+  const pg = await context.newPage();
+  await pg.goto(url, { waitUntil: "networkidle" });
+  await pg.evaluate(() => document.fonts.ready);
+  const used = await pg.evaluate(HEADING_LINES);
+  const take = async (wrap) => {
+    await pg.addStyleTag({ content: `h1, h2, h3 { text-wrap: ${wrap} !important; }` });
+    await pg.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    return pg.evaluate(HEADING_LINES);
+  };
+  const balance = await take("balance");
+  const pretty = await take("pretty");
+  await pg.close();
+  const out = [];
+  for (const b of balance) {
+    const p = pretty.find((x) => x.text === b.text);
+    if (!p || b.lines.join("|") === p.lines.join("|")) continue;
+    const now = used.find((x) => x.text === b.text)?.wrap ?? "?";
+    out.push(`${width}px, page uses ${now}: balance "${b.lines.join(" / ")}" | pretty "${p.lines.join(" / ")}"`);
+  }
+  return out;
+}
+
 const target = process.argv[2];
 if (!target) {
   console.error("Usage: node check-page.mjs <folder with index.html | http://url> [--shots <dir>]");
@@ -151,7 +203,12 @@ const p2 = await phone.newPage();
 await p2.goto(url, { waitUntil: "networkidle" });
 await p2.waitForTimeout(1000);
 if (shots) await p2.screenshot({ path: path.join(shots, "check-phone.png") });
+const wraps = await wrapChoices(phone, 390);
 await phone.close();
+const wide1440 = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+wraps.push(...await wrapChoices(wide1440, 1440));
+await wide1440.close();
+if (wraps.length) notes.push(`headings that break differently under text-wrap balance and pretty; keep whichever breaks at phrase boundaries:\n  ${wraps.join("\n  ")}`);
 
 const noJs = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
 const p3 = await noJs.newPage();
