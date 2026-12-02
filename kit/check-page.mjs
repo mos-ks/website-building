@@ -1,8 +1,8 @@
 // Check a built page the way a visitor meets it. Serves a folder (or opens a URL) in headless
 // Chromium and reports: sideways scroll at any width from 320 to 1440, words missing without script,
 // text hidden or animations still running under reduced motion, text left faded in a capture that does not
-// scroll (a full-page screenshot, a link preview, print), font CDN requests, failed requests and console
-// errors. Notes headings whose line breaks differ under text-wrap balance and pretty, at 390 and 1440px,
+// scroll (a full-page screenshot, a link preview, print), heading levels that skip (an h3 with no h2 above it)
+// or a page without exactly one h1, font CDN requests, failed requests and console errors. Notes headings whose line breaks differ under text-wrap balance and pretty, at 390 and 1440px,
 // with both versions. Saves a desktop, a full-page and a phone screenshot beside the folder. Exits 1 when it
 // finds a fault.
 //
@@ -92,6 +92,20 @@ const FADED_TEXT = () => {
   return out;
 };
 
+// Heading outline as a screen reader lists it: every h1 to h6 outside aria-hidden, in document order. Returns
+// the number of h1s and each heading that goes more than one level deeper than the one before it.
+const HEADING_ORDER = () => {
+  const hs = [...document.querySelectorAll("h1, h2, h3, h4, h5, h6")].filter((h) => !h.closest("[aria-hidden='true']"));
+  const skips = [];
+  let prev = 0;
+  for (const h of hs) {
+    const level = Number(h.tagName[1]);
+    if (level > prev + 1) skips.push(`h${level} "${h.textContent.trim().replace(/\s+/g, " ").slice(0, 40)}" after ${prev ? `h${prev}` : "the start"}`);
+    prev = level;
+  }
+  return { h1: hs.filter((h) => h.tagName === "H1").length, skips };
+};
+
 // Every visible h1 to h3 with its lines as rendered: words grouped by the line box they sit on.
 const HEADING_LINES = () => {
   const out = [];
@@ -125,7 +139,8 @@ async function wrapChoices(context, width) {
   await pg.evaluate(() => document.fonts.ready);
   const used = await pg.evaluate(HEADING_LINES);
   const take = async (wrap) => {
-    await pg.addStyleTag({ content: `h1, h2, h3 { text-wrap: ${wrap} !important; }` });
+    // Through the CSSOM, which a strict Content-Security-Policy (style-src 'self') allows; a style tag it blocks.
+    await pg.evaluate((w) => { for (const h of document.querySelectorAll("h1, h2, h3")) h.style.setProperty("text-wrap", w, "important"); }, wrap);
     await pg.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     return pg.evaluate(HEADING_LINES);
   };
@@ -178,6 +193,9 @@ if (shots) await page.screenshot({ path: path.join(shots, "check-desktop.png") }
 if (shots) await page.screenshot({ path: path.join(shots, "check-desktop-full.png"), fullPage: true });
 const faded = await page.evaluate(FADED_TEXT);
 if (faded.length) faults.push(`before any scroll ${faded.length} texts are faded below 60%, so a full-page screenshot, link preview or print shows them washed out: "${faded.slice(0, 3).join('", "')}". Develop marks and lines, not words`);
+const outline = await page.evaluate(HEADING_ORDER);
+if (outline.h1 !== 1) faults.push(`the page has ${outline.h1} h1 headings; it needs exactly one`);
+if (outline.skips.length) faults.push(`heading levels skip ${outline.skips.length} times, so screen-reader heading navigation loses the outline: ${outline.skips.slice(0, 3).join("; ")}. Use the next level down and style it with a class`);
 const words = ((await page.evaluate(() => document.body.innerText)).match(/\S+/g) || []).length;
 const wide = [];
 for (let w = 320; w <= 1440; w += 2) {

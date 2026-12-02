@@ -77,7 +77,7 @@ The [gallery](https://mos-ks.github.io/website-building/gallery/) has all six pa
 | Path | Content |
 |---|---|
 | `SKILL.md` | Order of work, the rules, the rules from reviews, the decisions table, the header, verification and the launch checks |
-| `kit/` | Working parts to copy into a site: `system.md` (site system and brief template), `tokens.css`, `motion.css`, `ScrubHero.tsx`, `scrub-model.ts`, `field.ts`, `scene.ts`, `theme.js`, `check-page.mjs` (sideways scroll, no-script, reduced-motion and faded-text checks with screenshots), and the counter (`visits.py`, `geo.py`, `visits.sql`) |
+| `kit/` | Working parts to copy into a site: `system.md` (site system and brief template), `tokens.css`, `motion.css`, `ScrubHero.tsx`, `scrub-model.ts`, `field.ts`, `scene.ts`, `theme.js`, `check-page.mjs` (sideways scroll, no-script, reduced-motion, faded-text and heading-order checks with screenshots), and the counter (`visits.py`, `geo.py`, `visits.sql`) |
 | `references/sign-in.md` | Sign-in and the identity provider (Keycloak, Microsoft, second factors, mails, upgrades) |
 | `references/performance-3d.md` | Keeping a page with 3D or heavy motion smooth |
 | `references/tracking.md` | The cookie-free counter, its limits and the alternatives |
