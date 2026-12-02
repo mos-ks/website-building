@@ -1,0 +1,16 @@
+supplier,item,unit,delivered_qty,invoiced_qty,agreed_price_eur,invoiced_price_eur,invoice_no
+Riverside Produce,Shallots,kg,10,10,3.20,3.20,RP-4471
+Riverside Produce,Lemons,each,40,48,0.35,0.35,RP-4471
+Riverside Produce,Flat parsley,bunch,12,12,0.90,0.95,RP-4471
+Riverside Produce,Heritage tomatoes,kg,6,6,,6.80,RP-4471
+Hollin Dairy,Double cream 1L,litre,8,8,4.10,4.10,HD-0912
+Hollin Dairy,Unsalted butter,kg,5,5,9.40,9.58,HD-0912
+Hollin Dairy,Eggs tray of 30,tray,4,4,8.20,8.20,HD-0912
+Hollin Dairy,Eggs tray of 30,tray,0,4,8.20,8.20,HD-0912
+Baxter Meats,Chicken thighs,kg,12,12.6,7.90,7.90,BM-2203
+Baxter Meats,Beef shin,kg,8,8,11.50,12.40,BM-2203
+Baxter Meats,Pork belly,kg,6,6.1,9.80,9.80,BM-2203
+Coastline Fish,Hake fillet,kg,4,4,18.50,18.50,CF-1180
+Coastline Fish,Mussels,kg,10,10,4.60,5.20,CF-1180
+Northgate Wholesale,Olive oil 5L,tin,2,2,38.00,38.00,NW-7731
+Northgate Wholesale,Flour T55 25kg,sack,3,3,21.00,21.50,NW-7731

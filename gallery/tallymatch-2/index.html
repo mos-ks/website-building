@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en" class="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Tallymatch: find where your supplier invoices charge too much</title>
+<meta name="description" content="Tallymatch checks a restaurant's supplier invoices against the signed delivery notes and the agreed prices, and drafts one claim email per supplier. Early access: free for 2 months, then €24 a month per kitchen.">
+<meta name="theme-color" content="#faf8f4">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tallymatch: find where your supplier invoices charge too much">
+<meta property="og:description" content="One real bistro week: 7 of 15 invoice lines flagged, €55.64 to claim back. Early access for 25 kitchens.">
+<meta property="og:image" content="/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Tallymatch check of one bistro week at 2% tolerance: 7 of 15 lines flagged, €55.64 to claim back, 5 claim emails drafted.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="icon" href="./favicon.png" type="image/png" sizes="64x64">
+<link rel="stylesheet" href="./css/site.css">
+<script src="./js/theme.js"></script>
+<script type="module" src="./js/site.js"></script>
+</head>
+<body>
+<div class="site">
+
+<header class="top px-page">
+  <a class="brand" href="./" aria-label="Tallymatch, home">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="2.5" width="18" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 8h10M7 12h10" stroke="currentColor" stroke-width="1.6"/><path class="mark-strike" d="M6 16.5h12" stroke-width="2.2"/></svg>
+    <span class="brand-name">Tallymatch</span>
+    <span class="stage">Early access</span>
+  </a>
+  <div class="top-right">
+    <button class="icon-btn press" type="button" data-theme-toggle aria-label="Switch between light and dark theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+    <a class="btn btn-primary press" href="#access">Request access</a>
+  </div>
+</header>
+
+<main>
+
+<section class="hero px-page" aria-labelledby="headline">
+  <div class="hero-text">
+    <h1 id="headline" class="type-display">See every line on your supplier invoices where you are about to pay too much.</h1>
+    <p class="lead">Tallymatch checks each invoice against the delivery note signed at your back door and the prices you agreed with the supplier. It lists the lines that are short, overpriced or charged twice, and drafts one claim email per supplier for you to check and send.</p>
+
+    <form class="access" id="access" action="./api/access" method="post" data-access novalidate>
+      <label class="access-label" for="email-top">Your email</label>
+      <div class="access-row">
+        <input id="email-top" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required placeholder="you@yourkitchen.com" aria-describedby="email-top-error access-facts">
+        <button class="btn btn-primary btn-lg press" type="submit">Request access</button>
+      </div>
+      <div class="hp" aria-hidden="true"><label for="website-top">Leave this empty</label><input id="website-top" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+      <input type="hidden" name="form" value="hero">
+      <p class="access-error" id="email-top-error" data-error aria-live="polite"></p>
+      <p class="access-done" data-done tabindex="-1" aria-live="polite"></p>
+      <ul class="facts" id="access-facts">
+        <li><strong>Free for 2 months</strong>, then €24 a month per kitchen. No contract.</li>
+        <li><strong>25 kitchens</strong> in early access.</li>
+        <li>We reply <strong>within 3 working days</strong> with a slot for a 20-minute setup call.</li>
+      </ul>
+    </form>
+  </div>
+
+  <figure class="panel-wrap" data-hero>
+    <div class="panel">
+      <div class="panel-head">
+        <p class="panel-title">One week of a bistro in early access: 5 suppliers, 15 invoice lines</p>
+        <div class="control">
+          <label class="control-label" for="tolerance">Tolerance <output class="control-value" for="tolerance" data-value>2.0%</output></label>
+          <input class="scrub" id="tolerance" type="range" min="0" max="5" step="0.1" value="2" aria-valuetext="2.0% tolerance: 7 lines flagged, 55.64 euros to claim">
+          <button class="btn btn-quiet press" type="button" data-play aria-pressed="false">Play 0 to 5%</button>
+        </div>
+        <p class="control-hint">Drag to set how far a line may be off before it is flagged.</p>
+        <div class="totals" data-totals aria-live="polite"><!-- hero:totals --><div class="total"><span class="total-n">7</span> <span class="total-u">of 15 lines flagged</span></div><div class="total"><span class="total-n total-over">€55.64</span> <span class="total-u">to claim back</span></div><div class="total"><span class="total-n">5</span> <span class="total-u">claim emails drafted</span></div><!-- /hero:totals --></div>
+      </div>
+      <div class="groups" data-groups><!-- hero:groups --><section class="supplier has-claim" aria-label="Riverside Produce"><h3 class="supplier-head"><span class="supplier-name">Riverside Produce <span class="mono">RP-4471</span></span><span class="claim">Claim email: 2 lines, €3.40</span></h3><ul class="lines"><li class="line is-ok"><span class="line-item">Shallots</span><span class="line-verdict">Matches</span><span class="line-detail">10 kg at €3.20 a kg, as delivered and agreed</span><span class="line-amount"></span></li><li class="line is-short"><span class="line-item">Lemons</span><span class="line-verdict">Short delivery</span><span class="line-detail">Invoiced 48 each, delivered 40 each (+20.0%)</span><span class="line-amount">€2.80</span></li><li class="line is-price"><span class="line-item">Flat parsley</span><span class="line-verdict">Above agreed price</span><span class="line-detail"><s class="struck">€0.95</s> a bunch, agreed €0.90 (+5.6%)</span><span class="line-amount">€0.60</span></li><li class="line is-noprice"><span class="line-item">Heritage tomatoes</span><span class="line-verdict">No agreed price</span><span class="line-detail">Invoiced €6.80 a kg. Not judged until a price is on file</span><span class="line-amount"></span></li></ul></section><section class="supplier has-claim" aria-label="Hollin Dairy"><h3 class="supplier-head"><span class="supplier-name">Hollin Dairy <span class="mono">HD-0912</span></span><span class="claim">Claim email: 1 line, €32.80</span></h3><ul class="lines"><li class="line is-ok"><span class="line-item">Double cream 1L</span><span class="line-verdict">Matches</span><span class="line-detail">8 litres at €4.10 a litre, as delivered and agreed</span><span class="line-amount"></span></li><li class="line is-within"><span class="line-item">Unsalted butter</span><span class="line-verdict">Within tolerance</span><span class="line-detail">€9.58 a kg, agreed €9.40 (+1.9%)</span><span class="line-amount">€0.90 not flagged</span></li><li class="line is-ok"><span class="line-item">Eggs tray of 30</span><span class="line-verdict">Matches</span><span class="line-detail">4 trays at €8.20 a tray, as delivered and agreed</span><span class="line-amount"></span></li><li class="line is-twice"><span class="line-item">Eggs tray of 30</span><span class="line-verdict">Charged twice</span><span class="line-detail">Second line for 4 trays on the same invoice, nothing more delivered</span><span class="line-amount">€32.80</span></li></ul></section><section class="supplier has-claim" aria-label="Baxter Meats"><h3 class="supplier-head"><span class="supplier-name">Baxter Meats <span class="mono">BM-2203</span></span><span class="claim">Claim email: 2 lines, €11.94</span></h3><ul class="lines"><li class="line is-short"><span class="line-item">Chicken thighs</span><span class="line-verdict">Short delivery</span><span class="line-detail">Invoiced 12.6 kg, delivered 12 kg (+5.0%)</span><span class="line-amount">€4.74</span></li><li class="line is-price"><span class="line-item">Beef shin</span><span class="line-verdict">Above agreed price</span><span class="line-detail"><s class="struck">€12.40</s> a kg, agreed €11.50 (+7.8%)</span><span class="line-amount">€7.20</span></li><li class="line is-within"><span class="line-item">Pork belly</span><span class="line-verdict">Within tolerance</span><span class="line-detail">Invoiced 6.1 kg, delivered 6 kg (+1.7%)</span><span class="line-amount">€0.98 not flagged</span></li></ul></section><section class="supplier has-claim" aria-label="Coastline Fish"><h3 class="supplier-head"><span class="supplier-name">Coastline Fish <span class="mono">CF-1180</span></span><span class="claim">Claim email: 1 line, €6.00</span></h3><ul class="lines"><li class="line is-ok"><span class="line-item">Hake fillet</span><span class="line-verdict">Matches</span><span class="line-detail">4 kg at €18.50 a kg, as delivered and agreed</span><span class="line-amount"></span></li><li class="line is-price"><span class="line-item">Mussels</span><span class="line-verdict">Above agreed price</span><span class="line-detail"><s class="struck">€5.20</s> a kg, agreed €4.60 (+13.0%)</span><span class="line-amount">€6.00</span></li></ul></section><section class="supplier has-claim" aria-label="Northgate Wholesale"><h3 class="supplier-head"><span class="supplier-name">Northgate Wholesale <span class="mono">NW-7731</span></span><span class="claim">Claim email: 1 line, €1.50</span></h3><ul class="lines"><li class="line is-ok"><span class="line-item">Olive oil 5L</span><span class="line-verdict">Matches</span><span class="line-detail">2 tins at €38.00 a tin, as delivered and agreed</span><span class="line-amount"></span></li><li class="line is-price"><span class="line-item">Flour T55 25kg</span><span class="line-verdict">Above agreed price</span><span class="line-detail"><s class="struck">€21.50</s> a sack, agreed €21.00 (+2.4%)</span><span class="line-amount">€1.50</span></li></ul></section><!-- /hero:groups --></div>
+    </div>
+    <figcaption class="caption">Each row is one line from the bistro's real invoices, checked against its signed delivery note and agreed price. A difference at or below the tolerance counts as rounding or weight and is not flagged; a line with no agreed price is not judged.</figcaption>
+  </figure>
+</section>
+
+<section class="case px-page" aria-labelledby="case-title">
+  <div class="case-text">
+    <h2 id="case-title" class="h2">The eggs were invoiced twice.</h2>
+    <p>Hollin Dairy delivered 4 trays of eggs to the bistro, and the signed delivery note says 4. Invoice HD-0912 bills the 4 trays on one line and again on the next. Tallymatch matched both lines to the one delivery and flagged the second: €32.80, more than half of what the week's invoices overcharged at any tolerance.</p>
+  </div>
+  <div class="claim-card develop-group" aria-label="The claim Tallymatch drafted for Hollin Dairy">
+    <p class="claim-to">Claim email to Hollin Dairy, invoice <span class="mono">HD-0912</span></p>
+    <table class="claim-table">
+      <thead><tr><th scope="col">Line</th><th scope="col">Invoiced</th><th scope="col">Delivered</th><th scope="col">Claim</th></tr></thead>
+      <tbody><tr><td>Eggs tray of 30, second line</td><td><span class="strike-wrap">4 trays at €8.20<span class="strike develop-draw" aria-hidden="true"></span></span></td><td>0</td><td class="num">€32.80</td></tr></tbody>
+      <tfoot><tr><td colspan="3">Total to credit</td><td class="num">€32.80</td></tr></tfoot>
+    </table>
+    <p class="claim-note">At 2% tolerance. The butter, €9.58 a kg against €9.40 agreed, is 1.9% off and stays out of the claim.</p>
+  </div>
+</section>
+
+<section class="flags px-page" aria-labelledby="flags-title">
+  <h2 id="flags-title" class="h2">What it flags</h2>
+  <p class="intro">Three things, each checked against a paper you already have.</p>
+  <ul class="grid-3">
+    <li class="card"><h3 class="h3">Short delivery</h3><p>More invoiced than the signed delivery note shows. Lemons: 48 invoiced, 40 delivered.</p></li>
+    <li class="card"><h3 class="h3">Price above the agreed price</h3><p>Checked against your price list, a CSV the kitchen keeps. Mussels: €5.20 a kg invoiced, €4.60 agreed.</p></li>
+    <li class="card"><h3 class="h3">A line charged twice</h3><p>The same item billed again on one invoice. Eggs: 4 trays, twice, €32.80.</p></li>
+  </ul>
+  <p class="note">You set the tolerance from 0 to 5%. A difference at or below it is treated as rounding or weight. An item with no agreed price is marked "no agreed price" and Tallymatch asks you for one.</p>
+</section>
+
+<section class="steps px-page" aria-labelledby="steps-title">
+  <h2 id="steps-title" class="h2">How it works</h2>
+  <ol class="grid-3 steps-list">
+    <li class="card"><span class="step-n">1</span><h3 class="h3">Give it the papers</h3><p>The supplier's invoice as a PDF or a photo, and a photo of the delivery note signed at the back door.</p></li>
+    <li class="card"><span class="step-n">2</span><h3 class="h3">It matches every line</h3><p>Each invoice line against the delivery note and your agreed price list.</p></li>
+    <li class="card"><span class="step-n">3</span><h3 class="h3">You send the claims</h3><p>One claim email per supplier, listing its flagged lines. You check it and send it yourself.</p></li>
+  </ol>
+</section>
+
+<section class="covers px-page" aria-labelledby="covers-title">
+  <h2 id="covers-title" class="h2">What it reads, and what it does not yet</h2>
+  <dl class="covers-list">
+    <div><dt>Reads</dt><dd>Invoices as PDF or photo, photos of delivery notes, your price list as CSV.</dd></div>
+    <div><dt>Exports</dt><dd>CSV. There are no accounting integrations yet.</dd></div>
+    <div><dt>Not yet reliable</dt><dd>Handwritten delivery notes. Tallymatch shows them to you to confirm.</dd></div>
+    <div><dt>Made for</dt><dd>Independent restaurants, cafés and bakeries with one kitchen and 5 to 30 suppliers.</dd></div>
+  </dl>
+</section>
+
+<section class="faq px-page" aria-labelledby="faq-title">
+  <h2 id="faq-title" class="h2">Questions</h2>
+  <dl class="faq-list">
+    <div><dt>Is there a contract?</dt><dd>No. The first 2 months are free, then it is €24 a month per kitchen.</dd></div>
+    <div><dt>Does Tallymatch send the claim emails?</dt><dd>No. It drafts them; you read each one and send it.</dd></div>
+    <div><dt>Does it connect to my accounting software?</dt><dd>No. Results export as CSV.</dd></div>
+  </dl>
+</section>
+
+<section class="end px-page" aria-labelledby="end-title">
+  <h2 id="end-title" class="h2">Request early access</h2>
+  <form class="access" action="./api/access" method="post" data-access novalidate>
+    <label class="access-label" for="email-end">Your email</label>
+    <div class="access-row">
+      <input id="email-end" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required placeholder="you@yourkitchen.com" aria-describedby="email-end-error end-facts">
+      <button class="btn btn-primary btn-lg press" type="submit">Request access</button>
+    </div>
+    <div class="hp" aria-hidden="true"><label for="website-end">Leave this empty</label><input id="website-end" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <input type="hidden" name="form" value="end">
+    <p class="access-error" id="email-end-error" data-error aria-live="polite"></p>
+    <p class="access-done" data-done tabindex="-1" aria-live="polite"></p>
+    <p class="facts-line" id="end-facts">Free for 2 months, then €24 a month per kitchen, no contract. 25 kitchens in early access. We reply within 3 working days with a slot for a 20-minute setup call.</p>
+  </form>
+</section>
+
+</main>
+
+<footer class="foot px-page">
+  <span>Tallymatch, early access</span>
+  <nav aria-label="Legal"><a href="./privacy.html">Privacy</a></nav>
+</footer>
+
+</div>
+</body>
+</html>

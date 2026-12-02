@@ -1,0 +1,161 @@
+/*
+ * Site tokens: one neutral ramp carries every surface, line and text; colour is kept for the few
+ * things that mean something. Everything applies inside `.site`, so an app served from the same
+ * build keeps its own look. Replace the values for the product's world (a warm paper, a cool
+ * drawing sheet, a dark instrument panel), keep the roles, and check every contrast note again.
+ *
+ * Roles:
+ * - ink-950 page, ink-900 cards and fields, ink-850/800 one and two steps up, ink-700 hairlines.
+ * - ink-100 primary text, ink-400 secondary, ink-500 muted. ink-600 control boundaries.
+ * - accent: the primary button, links, the one thing the product flags.
+ * - signal: a second colour for one meaning only (for example uncertainty). Remove it if unused.
+ */
+
+@theme {
+  /* One family for everything people read; import the chosen variable font above this file. */
+  --font-site: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Dark values first, light below. A section set off from the page (a strip, the footer). */
+  --color-raised: #1a1a1b;
+  /* Hairlines between rows, and the stronger rule that opens and closes a table. */
+  --color-line: #2a2a2c;
+  --color-line-strong: #434346;
+  /* The second colour: 9:1 or more on the page in dark, as a graphic beside its figures in light. */
+  --color-signal: #d8b04a;
+  /* A highlighter behind text with the second colour's meaning; the text keeps the primary ink. */
+  --color-signal-soft: #463a17;
+}
+
+:root.light {
+  --color-raised: #f2f2f0;
+  --color-line: #e4e4e1;
+  --color-line-strong: #c7c7c2;
+  --color-signal: #c9961a;
+  --color-signal-soft: #f4e3ad;
+}
+
+.site {
+  --color-ink-950: #141415;
+  --color-ink-900: #1a1a1b;
+  --color-ink-850: #202022;
+  --color-ink-800: #29292b;
+  --color-ink-700: #38383b;
+  /* Control boundary: 3:1 or more on a field. */
+  --color-ink-600: #6f6f73;
+  /* Muted: 4.5:1 or more on the page and on a raised section. */
+  --color-ink-500: #87878b;
+  /* Secondary: 7:1 or more on the page. */
+  --color-ink-400: #a8a8ac;
+  --color-ink-300: #c6c6c9;
+  --color-ink-200: #dcdcde;
+  --color-ink-100: #ededee;
+  /* Accent as text and marks on the dark page. */
+  --color-accent: #8fb3e0;
+  /* A filled button; white on it 4.5:1 or more. */
+  --color-accent-solid: #2f5d8a;
+  --color-accent-solid-hover: #284f76;
+  --color-accent-solid-active: #224566;
+  --color-on-accent-solid: #ffffff;
+  --color-surface-overlay: #202022;
+
+  min-height: 100dvh;
+  background: var(--color-ink-950);
+  color: var(--color-ink-100);
+  font-family: var(--font-site);
+  font-size: 15px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+:root.light .site {
+  --color-ink-950: #fafaf9;
+  --color-ink-900: #ffffff;
+  --color-ink-850: #ffffff;
+  --color-ink-800: #efefed;
+  --color-ink-700: #dcdcd8;
+  /* Control boundary: 3:1 or more on white. */
+  --color-ink-600: #8a8a85;
+  /* Muted: 4.5:1 or more on the page and on a raised section. */
+  --color-ink-500: #6e6e69;
+  /* Secondary: 7:1 or more on the page. */
+  --color-ink-400: #57574f;
+  --color-ink-300: #3f3f3a;
+  --color-ink-200: #2a2a26;
+  --color-ink-100: #1b1b18;
+  /* White on it 4.5:1 or more; as text on the page 4.5:1 or more. */
+  --color-accent: #2f5d8a;
+  --color-accent-solid: #2f5d8a;
+  --color-accent-solid-hover: #284f76;
+  --color-accent-solid-active: #224566;
+  --color-on-accent-solid: #ffffff;
+  --color-surface-overlay: #ffffff;
+}
+
+/*
+ * Fields on public pages are made for a first visit on a phone: 48px tall, 16px text (no zoom on
+ * focus in iOS Safari). In the base layer, so a utility on a field still wins.
+ */
+@layer base {
+  .site
+    :is(
+      input:not([type]),
+      input[type='text'],
+      input[type='number'],
+      input[type='search'],
+      input[type='password'],
+      input[type='url'],
+      input[type='email'],
+      input[type='tel'],
+      input[type='date'],
+      select
+    ) {
+    height: 3rem;
+    padding: 0 0.875rem;
+    font-size: 16px;
+  }
+  .site textarea {
+    padding: 0.625rem 0.875rem;
+    font-size: 16px;
+  }
+}
+
+/* A public page keeps no scrollbar gutter; the sticky header is 64px and a hairline. */
+html:has(.site) {
+  scrollbar-gutter: auto;
+  --sticky-top: 65px;
+}
+
+/* The page margin: 24px on a phone, growing with the window to 120px, never under a notch. */
+@utility px-page {
+  padding-left: max(clamp(1.5rem, 6vw, 7.5rem), env(safe-area-inset-left));
+  padding-right: max(clamp(1.5rem, 6vw, 7.5rem), env(safe-area-inset-right));
+}
+
+/* Overscroll and the space below a short page show the page colour. */
+body:has(.site) {
+  background: var(--color-ink-950);
+}
+
+.site ::selection {
+  background: var(--color-signal-soft);
+  color: var(--color-ink-100);
+}
+
+/* Headlines and large figures: weight 500, tight only where it is large. */
+@utility type-display {
+  font-family: var(--font-site);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.06;
+}
+
+/* A picture taken in one theme shows only in that theme (screenshots of the real app). */
+.site .theme-dark-only {
+  display: none;
+}
+:root.dark .site .theme-dark-only {
+  display: block;
+}
+:root.dark .site .theme-light-only {
+  display: none;
+}

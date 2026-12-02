@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>website-building gallery</title>
+<meta name="description" content="Six landing pages Claude Code built with the website-building skill in a blind benchmark, unedited.">
+<style>
+  :root { --bg:#ffffff; --panel:#f6f6f5; --line:#e4e4e2; --ink:#191919; --ink-2:#5f5f5f; --link:#1f6fc5; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141414; --panel:#1d1d1d; --line:#2e2e2e; --ink:#ededed; --ink-2:#a3a3a3; --link:#6aa8f0; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { padding:48px clamp(16px, 4vw, 56px) 64px; }
+  h1 { font:600 clamp(26px, 3.2vw, 38px)/1.15 ui-monospace, "Cascadia Mono", Consolas, monospace; margin:0 0 12px; }
+  p.lead { margin:0 0 8px; color:var(--ink-2); max-width:70ch; }
+  a { color:var(--link); }
+  h2 { font-size:18px; font-weight:600; margin:40px 0 6px; }
+  h2 + p { margin:0 0 16px; color:var(--ink-2); max-width:70ch; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap:20px; }
+  .card { display:block; text-decoration:none; color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .card img { display:block; width:100%; height:auto; aspect-ratio:16/10; object-fit:cover; border-bottom:1px solid var(--line); }
+  .card span { display:block; padding:10px 14px; font-size:15px; }
+  .card:hover span, .card:focus-visible span { text-decoration:underline; }
+  .card:focus-visible { outline:2px solid var(--link); outline-offset:2px; }
+  footer { margin-top:40px; color:var(--ink-2); font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>website-building gallery</h1>
+  <p class="lead">Six landing pages that Claude Code (Opus 5.5, fresh install) built with the skill during the benchmark, three runs per brief. They are unedited, except that their links were made relative so they work from this folder. The sign-up forms have no backend here.</p>
+  <p class="lead">Each hero is the product's own output and you can move it: drag the slider.</p>
+
+  <h2>Shelfwise: which products run out before the next delivery</h2>
+  <p>Brief: a reorder forecast for small shops, with a stock export made up for the test. The skill was tuned on this brief.</p>
+  <div class="grid">
+    <a class="card" href="shelfwise-1/"><img src="../docs/gallery/shelfwise-1.jpg" alt="Shelfwise landing page, run 1" loading="lazy"><span>Run 1</span></a>
+    <a class="card" href="shelfwise-2/"><img src="../docs/gallery/shelfwise-2.jpg" alt="Shelfwise landing page, run 2" loading="lazy"><span>Run 2</span></a>
+    <a class="card" href="shelfwise-3/"><img src="../docs/gallery/shelfwise-3.jpg" alt="Shelfwise landing page, run 3" loading="lazy"><span>Run 3</span></a>
+  </div>
+
+  <h2>Tallymatch: supplier invoice lines you are about to overpay</h2>
+  <p>Brief: an invoice checker for restaurants, with a made-up week of invoice lines. Held out: written after the skill's last change and never used to tune it.</p>
+  <div class="grid">
+    <a class="card" href="tallymatch-1/"><img src="../docs/gallery/tallymatch-1.jpg" alt="Tallymatch landing page, run 1" loading="lazy"><span>Run 1</span></a>
+    <a class="card" href="tallymatch-2/"><img src="../docs/gallery/tallymatch-2.jpg" alt="Tallymatch landing page, run 2" loading="lazy"><span>Run 2</span></a>
+    <a class="card" href="tallymatch-3/"><img src="../docs/gallery/tallymatch-3.jpg" alt="Tallymatch landing page, run 3" loading="lazy"><span>Run 3</span></a>
+  </div>
+
+  <footer>Shelfwise and Tallymatch are made-up products for the benchmark. Skill, briefs and scripts: <a href="https://github.com/mos-ks/website-building">github.com/mos-ks/website-building</a></footer>
+</main>
+</body>
+</html>

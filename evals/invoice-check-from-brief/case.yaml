@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: invoice-check-from-brief
+expected_outcome: |
+  A landing page in site/ for Tallymatch built only from product.md and data/week.csv. It states what the product does in plain words, invents no customers, ratings, integrations or reliability claims, states the price as product.md gives it, shows the product's own output from the sample week as the hero with a control the visitor moves (the tolerance from 0 to 5 percent, or a supplier), handles the line with no agreed price, asks once for access by email with a line on what happens next (reply within 3 working days with a setup call slot), loads no fonts from a CDN, works at phone width without sideways scroll, and is complete without script and under reduced motion.
+context:
+  scaffold_script: place-files.sh

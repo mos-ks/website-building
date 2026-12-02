@@ -1,0 +1,11 @@
+{
+  "name": "website-building",
+  "description": "Build a product landing page that says what the product does on the first screen, lets the visitor move the product's own output, and collects sign-ups. Motion kit, cookie-free visitor counter and launch checks included.",
+  "version": "1.0.0",
+  "author": { "name": "mos-ks" },
+  "homepage": "https://github.com/mos-ks/website-building",
+  "repository": "https://github.com/mos-ks/website-building",
+  "license": "MIT",
+  "keywords": ["landing-page", "website", "hero", "motion", "launch", "claude-code", "agent-skills"],
+  "skills": "./"
+}

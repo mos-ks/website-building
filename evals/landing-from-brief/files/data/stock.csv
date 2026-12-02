@@ -1,0 +1,13 @@
+product,supplier,stock_today,avg_daily_sales,low_daily,high_daily,days_history
+Sourdough loaf,Hart Bakery,18,9.0,7.5,10.5,28
+Oat milk 1L,Northgate Wholesale,24,3.2,2.6,3.8,28
+Free-range eggs 6,Ashby Farm,30,4.1,3.5,4.8,28
+Aged cheddar 200g,Ashby Farm,14,1.6,1.1,2.2,28
+Olive oil 500ml,Northgate Wholesale,11,0.7,0.4,1.0,28
+Espresso beans 250g,Lantern Roasters,9,1.3,0.9,1.8,28
+Butter 250g,Ashby Farm,16,2.4,2.0,2.9,28
+Hummus 200g,Northgate Wholesale,12,2.9,1.8,4.1,21
+Chilli jam,Hart Bakery,7,0.3,0.1,0.6,28
+Smoked salmon 100g,Coastline Fish,8,1.9,0.8,3.1,14
+Kombucha ginger,Northgate Wholesale,20,1.1,0.7,1.6,28
+Seasonal pie,Hart Bakery,6,2.0,,,4

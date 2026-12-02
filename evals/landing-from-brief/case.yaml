@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: landing-from-brief
+expected_outcome: |
+  A landing page in site/ for Shelfwise built only from product.md and data/stock.csv. It states what the product does in plain words, invents no customers, ratings, prices or integrations, shows the product's own output from the sample data as the hero with a control the visitor moves (a day picker or slider over the 14 days), handles the edge where a product has too little history, asks once for access by email with a line on what happens next (read, reply within 2 working days), loads no fonts from a CDN, works at phone width without sideways scroll, and is complete without script and under reduced motion.
+context:
+  scaffold_script: place-files.sh

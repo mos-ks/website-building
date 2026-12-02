@@ -1,0 +1,19 @@
+{
+  "name": "website-building",
+  "owner": { "name": "mos-ks" },
+  "metadata": {
+    "description": "A Claude Code skill for product landing pages, tested blind against other website skills.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "website-building",
+      "source": "./",
+      "description": "Build a product landing page that says what the product does on the first screen, lets the visitor move the product's own output, and collects sign-ups.",
+      "version": "1.0.0",
+      "author": { "name": "mos-ks" },
+      "keywords": ["landing-page", "website", "hero", "motion", "launch"],
+      "category": "design"
+    }
+  ]
+}

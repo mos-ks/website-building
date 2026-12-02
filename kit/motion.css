@@ -1,0 +1,279 @@
+/*
+ * Motion for a product site. Three layers and no more: the hero the visitor drives (ScrubHero.tsx,
+ * or scene.ts for a timeline no control drives), one or two things that develop as they scroll into
+ * view (`develop-*` below, CSS only), and controls that answer a press. Nothing fades up per section.
+ */
+@theme {
+  /* Arriving and settling. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Moving between two places on screen. */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-press: 120ms;
+  --duration-control: 150ms;
+  --duration-settle: 500ms;
+}
+
+/* A scene's moving parts wait, unseen, until its timeline holds their first frame. If the script
+   never arrives they show after two seconds, as the finished frame. */
+html.motion [data-scene]:not([data-scene-state]) [data-scene-part] {
+  visibility: hidden;
+  animation: scene-part-late 1ms 2s forwards;
+}
+@keyframes scene-part-late {
+  to {
+    visibility: visible;
+  }
+}
+
+/* A control gives under the finger. Only where it is a real press: buttons and button-like links. */
+@utility press {
+  transition:
+    transform var(--duration-press) var(--ease-out),
+    background-color var(--duration-control),
+    border-color var(--duration-control),
+    color var(--duration-control);
+  &:active {
+    transform: scale(0.97);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+/*
+ * Develop on scroll: an element draws itself in while its group crosses the lower part of the
+ * window, tied to the scroll position, and stays. `--i` (0, 1, 2 and so on) and `--of` (how many)
+ * spread a group across the range in order. Without scroll timelines, and under reduced motion,
+ * it is simply there. Put these on marks and lines (bars, ticks, strokes), never on text: a capture
+ * that does not scroll shows the start state, and faded words read as a broken page.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .develop-group {
+      view-timeline: --develop block;
+    }
+    .develop-fade,
+    .develop-draw,
+    .develop-rise {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --develop;
+      animation-range: entry calc(25% + 60% * var(--i, 0) / var(--of, 1)) cover calc(18% + 22% * (var(--i, 0) + 1) / var(--of, 1));
+    }
+    /* A group's children take their place in the order from where they stand: an inline style
+       could say it shorter, but a strict Content-Security-Policy allows none. Up to 40. */
+    .develop-group > :nth-child(1) {
+      --i: 0;
+    }
+    .develop-group > :nth-child(2) {
+      --i: 1;
+    }
+    .develop-group > :nth-child(3) {
+      --i: 2;
+    }
+    .develop-group > :nth-child(4) {
+      --i: 3;
+    }
+    .develop-group > :nth-child(5) {
+      --i: 4;
+    }
+    .develop-group > :nth-child(6) {
+      --i: 5;
+    }
+    .develop-group > :nth-child(7) {
+      --i: 6;
+    }
+    .develop-group > :nth-child(8) {
+      --i: 7;
+    }
+    .develop-group > :nth-child(9) {
+      --i: 8;
+    }
+    .develop-group > :nth-child(10) {
+      --i: 9;
+    }
+    .develop-group > :nth-child(11) {
+      --i: 10;
+    }
+    .develop-group > :nth-child(12) {
+      --i: 11;
+    }
+    .develop-group > :nth-child(13) {
+      --i: 12;
+    }
+    .develop-group > :nth-child(14) {
+      --i: 13;
+    }
+    .develop-group > :nth-child(15) {
+      --i: 14;
+    }
+    .develop-group > :nth-child(16) {
+      --i: 15;
+    }
+    .develop-group > :nth-child(17) {
+      --i: 16;
+    }
+    .develop-group > :nth-child(18) {
+      --i: 17;
+    }
+    .develop-group > :nth-child(19) {
+      --i: 18;
+    }
+    .develop-group > :nth-child(20) {
+      --i: 19;
+    }
+    .develop-group > :nth-child(21) {
+      --i: 20;
+    }
+    .develop-group > :nth-child(22) {
+      --i: 21;
+    }
+    .develop-group > :nth-child(23) {
+      --i: 22;
+    }
+    .develop-group > :nth-child(24) {
+      --i: 23;
+    }
+    .develop-group > :nth-child(25) {
+      --i: 24;
+    }
+    .develop-group > :nth-child(26) {
+      --i: 25;
+    }
+    .develop-group > :nth-child(27) {
+      --i: 26;
+    }
+    .develop-group > :nth-child(28) {
+      --i: 27;
+    }
+    .develop-group > :nth-child(29) {
+      --i: 28;
+    }
+    .develop-group > :nth-child(30) {
+      --i: 29;
+    }
+    .develop-group > :nth-child(31) {
+      --i: 30;
+    }
+    .develop-group > :nth-child(32) {
+      --i: 31;
+    }
+    .develop-group > :nth-child(33) {
+      --i: 32;
+    }
+    .develop-group > :nth-child(34) {
+      --i: 33;
+    }
+    .develop-group > :nth-child(35) {
+      --i: 34;
+    }
+    .develop-group > :nth-child(36) {
+      --i: 35;
+    }
+    .develop-group > :nth-child(37) {
+      --i: 36;
+    }
+    .develop-group > :nth-child(38) {
+      --i: 37;
+    }
+    .develop-group > :nth-child(39) {
+      --i: 38;
+    }
+    .develop-group > :nth-child(40) {
+      --i: 39;
+    }
+    /* On its own, outside a group: the element's own way up the window. */
+    .develop-self {
+      animation-timeline: view();
+      animation-range: entry 60% cover 38%;
+    }
+    .develop-fade {
+      animation-name: develop-fade;
+    }
+    .develop-draw {
+      transform-origin: left center;
+      animation-name: develop-draw;
+    }
+    .develop-rise {
+      transform-origin: center bottom;
+      animation-name: develop-rise;
+    }
+  }
+}
+@keyframes develop-fade {
+  from {
+    opacity: 0.1;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes develop-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes develop-rise {
+  from {
+    transform: scaleY(0.2);
+    opacity: 0.1;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* A scrubber: a slider the visitor drags through a run. A hairline track, the part before the
+   thumb in ink (its width comes from --fill, set by script), and a small square thumb like the
+   run's own marks. The hit area is the full 28px height; only the track is drawn thin. */
+.scrub {
+  --fill: 100%;
+  appearance: none;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.scrub::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(to right, var(--color-ink-100) var(--fill), var(--color-line-strong) var(--fill));
+}
+.scrub::-moz-range-track {
+  height: 2px;
+  background: var(--color-line-strong);
+}
+.scrub::-moz-range-progress {
+  height: 2px;
+  background: var(--color-ink-100);
+}
+.scrub::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -6px;
+  border-radius: 2px;
+  background: var(--color-ink-100);
+  box-shadow: 0 0 0 3px var(--color-ink-900);
+  transition: transform var(--duration-press) var(--ease-out);
+}
+.scrub::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--color-ink-100);
+  box-shadow: 0 0 0 3px var(--color-ink-900);
+  transition: transform var(--duration-press) var(--ease-out);
+}
+.scrub:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+.scrub:active::-moz-range-thumb {
+  transform: scale(1.15);
+}

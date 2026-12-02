@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
+<title>Tallymatch: find the invoice lines you are about to overpay</title>
+<meta name="description" content="Tallymatch checks a restaurant's supplier invoices against the signed delivery notes and the agreed prices, lists every line where you are about to pay too much, and drafts one claim email per supplier.">
+<link rel="canonical" href="https://tallymatch.com/">
+<meta name="theme-color" content="#faf8f4">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tallymatch">
+<meta property="og:title" content="Find the invoice lines you are about to overpay">
+<meta property="og:description" content="One real week at a bistro: 15 invoice lines, 7 flagged at a 2.0 % tolerance, €55.64 in 5 claim emails.">
+<meta property="og:url" content="https://tallymatch.com/">
+<meta property="og:image" content="https://tallymatch.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Tallymatch check of one week of a bistro's invoices: 7 lines flagged at a 2.0 % tolerance, €55.64 in 5 claim emails.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="icon" href="./favicon.png" type="image/png" sizes="64x64">
+<link rel="stylesheet" href="./site.css">
+<script src="./theme.js"></script>
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<div class="site">
+<a class="skip" href="#main">Skip to content</a>
+<header class="header px-page">
+  <a class="brand" href="./" aria-label="Tallymatch, home">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5v14M9.5 5v14M14 5v14M18.5 5v14"/><path class="mark-cross" d="M3 17 21 7"/></svg>
+    <span class="brand-name">Tallymatch</span>
+    <span class="stage">Early access</span>
+  </a>
+  <div class="header-right">
+    <button class="theme-toggle press" type="button" aria-label="Switch to dark theme" data-theme-toggle>
+      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+    <a class="button button-small press" href="#access">Request access</a>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero px-page" aria-labelledby="headline">
+  <div class="hero-text">
+    <h1 id="headline" class="type-display">Find the lines on your supplier invoices where you are about to pay too much.</h1>
+    <p class="lead">Tallymatch checks each invoice against the delivery note signed at your back door and the prices you agreed. It lists every line that is short, overpriced or charged twice, and writes one claim email per supplier for you to check and send.</p>
+    <form class="access" id="access" action="./api/access" method="post" data-access>
+      <label class="access-label" for="email-top">Your email</label>
+      <div class="access-row">
+        <input id="email-top" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" placeholder="you@restaurant.com" aria-describedby="msg-top facts-top">
+        <button class="button press" type="submit">Request access</button>
+      </div>
+      <div class="hp" aria-hidden="true"><label for="website-top">Leave this empty</label><input id="website-top" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+      <input type="hidden" name="source" value="hero">
+      <p class="form-msg" id="msg-top" role="status"></p>
+      <ul class="facts" id="facts-top">
+        <li>Free for the first 2 months, then €24 a month per kitchen. No contract.</li>
+        <li>25 kitchens in early access.</li>
+        <li>We reply within 3 working days with a slot for a 20-minute setup call.</li>
+      </ul>
+    </form>
+  </div>
+
+  <figure class="panel" aria-labelledby="panel-title">
+    <div class="panel-head">
+      <p class="panel-title" id="panel-title">One real week at a bistro in early access</p>
+      <p class="panel-sub">15 invoice lines from 5 suppliers, anonymised</p>
+    </div>
+    <div class="control">
+      <label class="control-label" for="tolerance">Tolerance</label>
+      <input class="scrub" id="tolerance" type="range" min="0" max="50" step="1" value="20" aria-valuetext="2.0 %" aria-describedby="hint">
+      <output class="control-value" for="tolerance" id="tolerance-value">2.0 %</output>
+      <button class="play press" type="button" data-play hidden aria-label="Play the tolerance from 0 to 5 %">
+        <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5Z"/></svg>
+        <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14M16 5v14"/></svg>
+      </button>
+    </div>
+    <p class="hint" id="hint">Differences at or below the tolerance count as rounding or weight and are not flagged. The product allows 0 to 5 %.</p>
+<!-- hero:start -->
+<p class="summary" id="summary" aria-live="polite">7 lines flagged, €55.64 in 5 claim emails</p>
+<ol class="groups" aria-label="Invoice lines by supplier">
+<li class="group" data-g="0" data-claim=""><div class="group-head"><span class="group-name">Riverside Produce <span class="mono">RP-4471</span></span><span class="group-claim">Claim €3.40</span></div><ul class="rows"><li class="row" data-i="0" data-verdict="ok"><span class="row-item">Shallots</span><span class="row-verdict">Matches</span><svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="bar-track" x="0" y="4.5" width="100" height="1"></rect><rect class="bar-dev" x="0" y="2" width="0" height="6"></rect><line class="bar-tol" x1="20" x2="20" y1="0" y2="10"></line></svg></li><li class="row" data-i="1" data-verdict="short"><span class="row-item">Lemons</span><span class="row-verdict">€2.80</span><span class="row-detail">Short: 48 invoiced, 40 delivered, +20.0 %</span><svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="bar-track" x="0" y="4.5" width="100" height="1"></rect><rect class="bar-dev bar-past" x="0" y="2" width="100" height="6"></rect><line class="bar-tol" x1="20" x2="20" y1="0" y2="10"></line></svg></li><li class="row" data-i="2" data-verdict="price"><span class="row-item">Flat parsley</span><span class="row-verdict">€0.60</span><span class="row-detail">Price: €0.95 per bunch, €0.90 agreed, +5.6 %</span><svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="bar-track" x="0" y="4.5" width="100" height="1"></rect><rect class="bar-dev" x="0" y="2" width="55.6" height="6"></rect><line class="bar-tol" x1="20" x2="20" y1="0" y2="10"></line></svg></li><li class="row" data-i="3" data-verdict="none"><span class="row-item">Heritage tomatoes</span><span class="row-verdict">No agreed price</span><span class="row-detail">6 kg at €6.80 per kg, not judged</span><svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="bar-none" x="0" y="4.5" width="100" height="1"></rect></svg></li></ul></li>
+<li class="group" data-g="1" data-claim=""><div class="group-head"><span class="group-name">Hollin Dairy <span class="mono">HD-0912</span></span><span class="group-claim">Claim €32.80</span></div><ul class="rows"><li class="row" data-i="4" data-verdict="ok"><span class="row-item">Double cream 1L</span><span class="row-verdict">Matches</span><svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="bar-track" x="0" y="4.5" width="100" height="1"></rect><rect class="bar-dev" x="0" y="2" width="0" height="6"></rect><line class="bar-tol" x1="20" x2="20" y1="0" y2="10"></line></svg></li><li class="row" data-i="5" data-verdict="within"><span class="row-item">Unsalted butter</span><span class="row-verdict">Within 2.0 %</span><span class="row-detail">€9.58 per kg, €9.40 agreed, +1.9 %</span><svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="bar-track" x="0" y="4.5" width="100" height="1"></rect><rect class="bar-dev" x="0" y="2" width="19.1" height="6"></rect><line class="bar-tol" x1="20" x2="20" y1="0" y2="10"></line></svg></li><li class="row" data-i="6" data-verdict="ok"><span class="row-item">Eggs tray of 30</span><span class="row-verdict">Matches</span><svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="bar-track" x="0" y="4.5" width="100" height="1"></rect><rect class="bar-dev" x="0" y="2" width="0" height="6"></rect><line class="bar-tol" x1="20" x2="20" y1="0" y2="10"></line></svg></li><li class="row" data-i="7" data-verdict="twice"><span class="row-item">Eggs tray of 30</span><span class="row-verdict">€32.80</span><span class="row-detail">Charged twice: 4 trays again, none delivered</span><svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="bar-track" x="0" y="4.5" width="100" height="1"></rect><rect class="bar-dev bar-past" x="0" y="2" width="100" height="6"></rect><line class="bar-tol" x1="20" x2="20" y1="0" y2="10"></line></svg></li></ul></li>
+<li class="group" data-g="2" data-claim=""><div class="group-head"><span class="group-name">Baxter Meats <span class="mono">BM-2203</span></span><span class="group-claim">Claim €11.94</span></div><ul class="rows"><li class="row" data-i="8" data-verdict="short"><span class="row-item">Chicken thighs</span><span class="row-verdict">€4.74</span><span class="row-detail">Short: 12.6 kg invoiced, 12 kg delivered, +5.0 %</span><svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="bar-track" x="0" y="4.5" width="100" height="1"></rect><rect class="bar-dev" x="0" y="2" width="50" height="6"></rect><line class="bar-tol" x1="20" x2="20" y1="0" y2="10"></line></svg></li><li class="row" data-i="9" data-verdict="price"><span class="row-item">Beef shin</span><span class="row-verdict">€7.20</span><span class="row-detail">Price: €12.40 per kg, €11.50 agreed, +7.8 %</span><svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="bar-track" x="0" y="4.5" width="100" height="1"></rect><rect class="bar-dev" x="0" y="2" width="78.3" height="6"></rect><line class="bar-tol" x1="20" x2="20" y1="0" y2="10"></line></svg></li><li class="row" data-i="10" data-verdict="within"><span class="row-item">Pork belly</span><span class="row-verdict">Within 2.0 %</span><span class="row-detail">6.1 kg invoiced, 6 kg delivered, +1.7 %</span><svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="bar-track" x="0" y="4.5" width="100" height="1"></rect><rect class="bar-dev" x="0" y="2" width="16.7" height="6"></rect><line class="bar-tol" x1="20" x2="20" y1="0" y2="10"></line></svg></li></ul></li>
+<li class="group" data-g="3" data-claim=""><div class="group-head"><span class="group-name">Coastline Fish <span class="mono">CF-1180</span></span><span class="group-claim">Claim €6.00</span></div><ul class="rows"><li class="row" data-i="11" data-verdict="ok"><span class="row-item">Hake fillet</span><span class="row-verdict">Matches</span><svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="bar-track" x="0" y="4.5" width="100" height="1"></rect><rect class="bar-dev" x="0" y="2" width="0" height="6"></rect><line class="bar-tol" x1="20" x2="20" y1="0" y2="10"></line></svg></li><li class="row" data-i="12" data-verdict="price"><span class="row-item">Mussels</span><span class="row-verdict">€6.00</span><span class="row-detail">Price: €5.20 per kg, €4.60 agreed, +13.0 %</span><svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="bar-track" x="0" y="4.5" width="100" height="1"></rect><rect class="bar-dev bar-past" x="0" y="2" width="100" height="6"></rect><line class="bar-tol" x1="20" x2="20" y1="0" y2="10"></line></svg></li></ul></li>
+<li class="group" data-g="4" data-claim=""><div class="group-head"><span class="group-name">Northgate Wholesale <span class="mono">NW-7731</span></span><span class="group-claim">Claim €1.50</span></div><ul class="rows"><li class="row" data-i="13" data-verdict="ok"><span class="row-item">Olive oil 5L</span><span class="row-verdict">Matches</span><svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="bar-track" x="0" y="4.5" width="100" height="1"></rect><rect class="bar-dev" x="0" y="2" width="0" height="6"></rect><line class="bar-tol" x1="20" x2="20" y1="0" y2="10"></line></svg></li><li class="row" data-i="14" data-verdict="price"><span class="row-item">Flour T55 25kg</span><span class="row-verdict">€1.50</span><span class="row-detail">Price: €21.50 per sack, €21.00 agreed, +2.4 %</span><svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="bar-track" x="0" y="4.5" width="100" height="1"></rect><rect class="bar-dev" x="0" y="2" width="23.8" height="6"></rect><line class="bar-tol" x1="20" x2="20" y1="0" y2="10"></line></svg></li></ul></li>
+</ol>
+<!-- hero:end -->
+    <figcaption class="caption">Each row is one invoice line. The bar shows how much more it charges than the delivered quantity at the agreed price, on a scale to 10 %; the upright line is the tolerance. A line charged twice is flagged at any tolerance. A line with no agreed price is not judged.</figcaption>
+  </figure>
+</section>
+
+<section class="section px-page" aria-labelledby="case-title">
+  <div class="split">
+    <div>
+      <h2 id="case-title" class="h2">Four trays of eggs, billed twice</h2>
+      <p class="intro">Hollin Dairy's invoice HD-0912 lists the trays of 30 eggs on two lines. The delivery note signed at the back door shows 4 trays, not 8. Tallymatch flags the second line, €32.80, and puts it in the claim email to Hollin Dairy.</p>
+    </div>
+    <figure class="trays develop-group" aria-label="8 trays invoiced, 4 delivered">
+      <div class="tray-row">
+        <p class="tray-label">Delivered and signed for</p>
+        <div class="tray-marks" aria-hidden="true"><span class="tray develop-fade"></span><span class="tray develop-fade"></span><span class="tray develop-fade"></span><span class="tray develop-fade"></span></div>
+        <p class="tray-figure">4 trays</p>
+      </div>
+      <div class="tray-row">
+        <p class="tray-label">Invoiced on HD-0912</p>
+        <div class="tray-marks" aria-hidden="true"><span class="tray develop-fade"></span><span class="tray develop-fade"></span><span class="tray develop-fade"></span><span class="tray develop-fade"></span><span class="tray tray-extra develop-fade"></span><span class="tray tray-extra develop-fade"></span><span class="tray tray-extra develop-fade"></span><span class="tray tray-extra develop-fade"></span></div>
+        <p class="tray-figure">8 trays</p>
+      </div>
+      <figcaption class="tray-note"><span class="tray tray-extra" aria-hidden="true"></span> Charged twice: 4 trays at €8.20, €32.80</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section section-raised px-page" aria-labelledby="checks-title">
+  <h2 id="checks-title" class="h2">What Tallymatch flags</h2>
+  <p class="intro">Every line is compared with the signed delivery note and with your price list.</p>
+  <ul class="cards">
+    <li class="card"><h3 class="h3">Short delivery</h3><p>More invoiced than the delivery note shows. In the week above: 48 lemons invoiced, 40 delivered.</p></li>
+    <li class="card"><h3 class="h3">Price above the agreed price</h3><p>Mussels at €5.20 per kg, €4.60 agreed: €6.00 over on 10 kg.</p></li>
+    <li class="card"><h3 class="h3">A line charged twice</h3><p>The same item on the same invoice again, with nothing delivered against it.</p></li>
+    <li class="card"><h3 class="h3">No agreed price</h3><p>A line whose item has no price on file is not judged. Tallymatch marks it and asks you for the price.</p></li>
+  </ul>
+</section>
+
+<section class="section px-page" aria-labelledby="how-title">
+  <h2 id="how-title" class="h2">How it works</h2>
+  <ol class="steps">
+    <li class="step"><span class="step-n" aria-hidden="true">1</span><p>Photograph the delivery note when you sign it, and add the invoice as a PDF or a photo.</p></li>
+    <li class="step"><span class="step-n" aria-hidden="true">2</span><p>Tallymatch matches each invoice line to the delivery note and to your price list, a CSV your kitchen keeps.</p></li>
+    <li class="step"><span class="step-n" aria-hidden="true">3</span><p>You get one claim email per supplier with its flagged lines and the amount. You check it and send it.</p></li>
+  </ol>
+  <dl class="covers">
+    <div><dt>Invoices</dt><dd>PDF or photo</dd></div>
+    <div><dt>Delivery notes</dt><dd>Photo</dd></div>
+    <div><dt>Agreed prices</dt><dd>CSV price list</dd></div>
+    <div><dt>Export</dt><dd>CSV</dd></div>
+  </dl>
+</section>
+
+<section class="section section-raised px-page" aria-labelledby="faq-title">
+  <h2 id="faq-title" class="h2">Questions</h2>
+  <dl class="faq">
+    <div><dt>Is it made for a kitchen my size?</dt><dd>Yes, if you run one kitchen with 5 to 30 suppliers: an independent restaurant, café or bakery.</dd></div>
+    <div><dt>Does Tallymatch send the claims to my suppliers?</dt><dd>No. It writes the emails; you check each one and send it yourself.</dd></div>
+    <div><dt>Does it read handwritten delivery notes?</dt><dd>Not reliably yet. Tallymatch shows a handwritten note to you to confirm the quantities.</dd></div>
+    <div><dt>Does it connect to my accounting software?</dt><dd>No. Export is CSV only for now.</dd></div>
+    <div><dt>Can I stop after the free months?</dt><dd>Yes. There is no contract. After 2 free months it is €24 a month per kitchen.</dd></div>
+  </dl>
+</section>
+
+<section class="section px-page" aria-labelledby="end-title">
+  <div class="split">
+    <div>
+      <h2 id="end-title" class="h2">Request early access</h2>
+      <p class="intro">We are onboarding 25 kitchens. Leave your email and we reply within 3 working days with a slot for a 20-minute setup call.</p>
+    </div>
+    <form class="access" action="./api/access" method="post" data-access>
+      <label class="access-label" for="email-end">Your email</label>
+      <div class="access-row">
+        <input id="email-end" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" placeholder="you@restaurant.com" aria-describedby="msg-end facts-end">
+        <button class="button press" type="submit">Request access</button>
+      </div>
+      <div class="hp" aria-hidden="true"><label for="website-end">Leave this empty</label><input id="website-end" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+      <input type="hidden" name="source" value="end">
+      <p class="form-msg" id="msg-end" role="status"></p>
+      <ul class="facts" id="facts-end">
+        <li>Free for the first 2 months, then €24 a month per kitchen. No contract.</li>
+      </ul>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="footer px-page">
+  <p>Tallymatch, early access</p>
+  <a href="./privacy.html">Privacy</a>
+</footer>
+</div>
+</body>
+</html>
