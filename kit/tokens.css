@@ -1,8 +1,10 @@
 /*
  * Site tokens: one neutral ramp carries every surface, line and text; colour is kept for the few
  * things that mean something. Everything applies inside `.site`, so an app served from the same
- * build keeps its own look. Replace the values for the product's world (a warm paper, a cool
- * drawing sheet, a dark instrument panel), keep the roles, and check every contrast note again.
+ * build keeps its own look. Replace the values for the product's world (a cool drawing sheet, a
+ * printed form, a dark instrument panel), keep the roles, and check every contrast note again. Keep the
+ * light page near white, red and blue within 3 of each other: a cream or beige page is the reflex surface of
+ * generated sites. The world tints lines, raised surfaces and the accent instead.
  *
  * Roles:
  * - ink-950 page, ink-900 cards and fields, ink-850/800 one and two steps up, ink-700 hairlines.

@@ -77,7 +77,7 @@ python evals/bench/rank.py . bench-runs/landing-from-brief && python evals/bench
 | パス | 内容 |
 |---|---|
 | `SKILL.md` | 作業の順序、ルール、レビューから得たルール、判断表、ヘッダー、検証、ローンチ時のチェック |
-| `kit/` | サイトにコピーして使う部品: `system.md`(サイトのシステムとブリーフのテンプレート)、`tokens.css`、`motion.css`、`ScrubHero.tsx`、`scrub-model.ts`、`field.ts`、`scene.ts`、`theme.js`、`check-page.mjs`(横スクロール、スクリプトなし、reduced-motion、テキストのフェード、見出しレベルのチェックとスクリーンショット)、およびカウンター(`visits.py`、`geo.py`、`visits.sql`) |
+| `kit/` | サイトにコピーして使う部品: `system.md`(サイトのシステムとブリーフのテンプレート)、`tokens.css`、`motion.css`、`ScrubHero.tsx`、`scrub-model.ts`、`field.ts`、`scene.ts`、`theme.js`、`check-page.mjs`(横スクロール、スクリプトなし、reduced-motion、テキストのフェード、見出しレベル、クリーム色の背景、片側の色帯のチェックとスクリーンショット)、およびカウンター(`visits.py`、`geo.py`、`visits.sql`) |
 | `references/sign-in.md` | サインインと ID プロバイダー(Keycloak、Microsoft、第2要素、メール、アップグレード) |
 | `references/performance-3d.md` | 3D や重いモーションのあるページを滑らかに保つ方法 |
 | `references/tracking.md` | Cookie を使わないカウンター、その限界、代替案 |

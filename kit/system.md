@@ -6,12 +6,12 @@ One system for product landing sites. A new site reuses all of it and fills in t
 
 | Part | Rule |
 |---|---|
-| Ground | One tinted neutral ramp for every surface, line and text (`tokens.css`). Light and dark theme, both first-class. No gradients, glows or full-bleed colour. |
+| Ground | One tinted neutral ramp for every surface, line and text (`tokens.css`). Light and dark theme, both first-class. No gradients, glows or full-bleed colour. The light page is near white (red and blue within 3 of each other, such as `#fafaf9`), never cream or beige by reflex; the world tints the lines, the raised surfaces and the accent. |
 | Colour | One accent: the primary button, links and the one thing the product flags. At most one second colour, and only if it means one thing (uncertainty, a warning). |
 | Type | One sans family for everything people read, weights 400 and 500. A mono face only for identifiers the product prints (ids, file names, values). Sentence case, no uppercase labels, no eyebrows above headings. Tabular figures for every number. |
 | Width | Pages fill the window. No max-width on a page, a section or a block of text, in px or in `ch`: text runs the width of the column it sits in, and the grid sets that column. Page margin `clamp(24px, 6vw, 120px)`. |
 | Rhythm | Sections 96px apart, 128px from 640px wide. Title to intro 20px, intro to content 56px. |
-| Shape | 4px tags, 6px controls, 12px cards and panels. Flat: hairlines and one raised tone separate sections; one soft shadow under a panel in the light theme. |
+| Shape | 4px tags, 6px controls, 12px cards and panels. Flat: hairlines and one raised tone separate sections; one soft shadow under a panel in the light theme. No coloured stripe down one side of a card, row, message or quote (a side border or an inset shadow): mark a state with a tint, a full hairline, an icon or a label. |
 | Header | 64px, sticky, hairline below. Left: mark, name, stage ("Beta"), links only to pages people look for by name. Right: Sign in, then one button. No language switch and no section anchors. It must fit 360px in every language. Reasons in SKILL.md, Header. |
 | Footer | Raised ground: product links (sections, docs, sign in), imprint, privacy, terms, both languages, theme picker, provider. |
 | Languages | Each language at its own path, the default at the root. Formal address where the language has one. Number formats follow the language (decimal comma, interval separators). |

@@ -2,7 +2,7 @@
 // Chromium and reports: sideways scroll at any width from 320 to 1440, words missing without script,
 // text hidden or animations still running under reduced motion, text left faded in a capture that does not
 // scroll (a full-page screenshot, a link preview, print), heading levels that skip (an h3 with no h2 above it)
-// or a page without exactly one h1, font CDN requests, failed requests and console errors. Notes headings whose line breaks differ under text-wrap balance and pretty, at 390 and 1440px,
+// or a page without exactly one h1, a cream page or a coloured stripe down one side of a box, font CDN requests, failed requests and console errors. Notes headings whose line breaks differ under text-wrap balance and pretty, at 390 and 1440px,
 // with both versions. Saves a desktop, a full-page and a phone screenshot beside the folder. Exits 1 when it
 // finds a fault.
 //
@@ -90,6 +90,69 @@ const FADED_TEXT = () => {
     if (shown && strength > 0 && strength < 0.6) out.push(own.slice(0, 60));
   }
   return out;
+};
+
+// Two marks of a generated page, measured on the computed styles of the light theme: a cream or beige page (warm
+// near-white, red channel at least 4 above blue) and a coloured stripe down one side of a box (a side border 2px or
+// wider on a box with no other border, or an inset shadow offset sideways without blur).
+const GENERATED_MARKS = () => {
+  const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+  const page = [document.body, document.documentElement].map((e) => rgb(getComputedStyle(e).backgroundColor)).find((c) => c.length >= 3 && (c[3] ?? 1) > 0);
+  const cream = page && page[0] >= 235 && page[0] - page[2] >= 4 ? `rgb(${page.slice(0, 3).join(", ")})` : null;
+  const stripes = new Set();
+  for (const el of document.body.querySelectorAll("*")) {
+    const r = el.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8) continue;
+    const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden") continue;
+    const w = (side) => (cs[`border${side}Style`] === "none" ? 0 : parseFloat(cs[`border${side}Width`]));
+    const [t, ri, b, l] = ["Top", "Right", "Bottom", "Left"].map(w);
+    const side = (l >= 2 && ri < 1) || (ri >= 2 && l < 1);
+    const shadow = /inset/.test(cs.boxShadow) && cs.boxShadow.split(/,(?![^(]*\))/).some((x) => {
+      if (!/inset/.test(x)) return false;
+      const n = x.replace(/rgba?\([^)]*\)/, "").match(/-?[\d.]+px/g)?.map(parseFloat) || [];
+      return Math.abs(n[0] || 0) >= 2 && (n[1] || 0) === 0 && (n[2] || 0) === 0;
+    });
+    if ((side && t < 1 && b < 1) || shadow) {
+      const cls = typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/)[0] : "";
+      stripes.add(el.tagName.toLowerCase() + cls);
+    }
+  }
+  // The stylesheets too, for boxes that only show later (a sent message, an error, an open row).
+  const px = (v) => parseFloat(v) || 0;
+  const walk = (rules) => {
+    for (const rule of rules) {
+      if (rule.cssRules && !rule.style) { walk(rule.cssRules); continue; }
+      const st = rule.style;
+      if (!st) continue;
+      // A shorthand with var() leaves its longhands empty in the CSSOM, so read the width from the rule's text then.
+      const logical = { Left: "inline-start", Right: "inline-end", Top: "block-start", Bottom: "block-end" };
+      const width = (side) => {
+        if (st[`border${side}Width`]) return st[`border${side}Style`] === "none" ? 0 : px(st[`border${side}Width`]);
+        const name = `border-(?:${side.toLowerCase()}|${logical[side]})`;
+        const m = st.cssText.match(new RegExp(String.raw`${name}(?:-width)?\s*:\s*([\d.]+)px`));
+        return m && !new RegExp(String.raw`${name}[^;]*\bnone\b`).test(st.cssText) ? px(m[1]) : 0;
+      };
+      const on = (side) => width(side) >= 2;
+      const off = (side) => width(side) < 1;
+      const side = (on("Left") && off("Right")) || (on("Right") && off("Left"));
+      const shadow = /inset/.test(st.boxShadow) && st.boxShadow.split(/,(?![^(]*\))/).some((x) => {
+        if (!/inset/.test(x)) return false;
+        const n = x.replace(/(rgba?|hsla?|oklch|color-mix|var)\([^)]*\)/g, "").match(/-?[\d.]+px/g)?.map(parseFloat) || [];
+        return Math.abs(n[0] || 0) >= 2 && (n[1] || 0) === 0 && (n[2] || 0) === 0;
+      });
+      // A ::before or ::after is a stripe only when it spans its box (top and bottom set, or full height); a short
+      // tick beside a list item is a bullet.
+      const pseudo = /::?(before|after)\b/.test(rule.selectorText || "");
+      const spans = !pseudo || (st.top && st.bottom) || /^(100%|auto)$/.test(st.height) || /\binset\s*:/.test(st.cssText);
+      if (((side && off("Top") && off("Bottom")) || shadow) && spans) stripes.add(rule.selectorText);
+      if (rule.cssRules) walk(rule.cssRules);
+    }
+  };
+  for (const sheet of document.styleSheets) {
+    try { walk(sheet.cssRules); } catch {}
+  }
+  return { cream, stripes: [...stripes] };
 };
 
 // Heading outline as a screen reader lists it: every h1 to h6 outside aria-hidden, in document order. Returns
@@ -191,6 +254,9 @@ await page.goto(url, { waitUntil: "networkidle" });
 await page.waitForTimeout(1000);
 if (shots) await page.screenshot({ path: path.join(shots, "check-desktop.png") });
 if (shots) await page.screenshot({ path: path.join(shots, "check-desktop-full.png"), fullPage: true });
+const marks = await page.evaluate(GENERATED_MARKS);
+if (marks.cream) faults.push(`the light page is cream (${marks.cream}), the reflex surface of generated sites: take a near-white whose red and blue differ by 3 or less, tinted from the product's world (kit/system.md, Ground)`);
+if (marks.stripes.length) faults.push(`a coloured stripe runs down one side of ${marks.stripes.length} kinds of box: ${marks.stripes.slice(0, 4).join(", ")}. Mark them with a tint, a full hairline, an icon or a label instead`);
 const faded = await page.evaluate(FADED_TEXT);
 if (faded.length) faults.push(`before any scroll ${faded.length} texts are faded below 60%, so a full-page screenshot, link preview or print shows them washed out: "${faded.slice(0, 3).join('", "')}". Develop marks and lines, not words`);
 const outline = await page.evaluate(HEADING_ORDER);
