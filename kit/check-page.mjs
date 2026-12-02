@@ -53,7 +53,7 @@ const HIDDEN_TEXT = () => {
     const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim())
       .filter(Boolean).join(" ");
     // Controls a calm or scriptless page may leave out on purpose (play, replay) are not content.
-    const skip = "noscript, template, [hidden], [aria-hidden=true], dialog:not([open]), details:not([open]), button, [role=button], label";
+    const skip = "script, style, noscript, template, [hidden], [aria-hidden=true], dialog:not([open]), details:not([open]), button, [role=button], label";
     if (own.length < 3 || el.closest(skip)) continue;
     let node = el;
     let hidden = false;
@@ -77,7 +77,7 @@ const FADED_TEXT = () => {
   for (const el of document.body.querySelectorAll("*")) {
     const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim())
       .filter(Boolean).join(" ");
-    if (own.length < 3 || el.closest("noscript, template, [hidden], [aria-hidden=true], dialog:not([open])")) continue;
+    if (own.length < 3 || el.closest("script, style, noscript, template, [hidden], [aria-hidden=true], dialog:not([open])")) continue;
     let node = el;
     let strength = 1;
     let shown = true;
@@ -219,21 +219,29 @@ if (wordsNoJs < words * 0.9) faults.push(`without script the page shows ${wordsN
 if (hiddenNoJs.length) notes.push(`without script these texts stay hidden; fine only if they belong to a control that needs script: ${hiddenNoJs.map((s) => `"${s}"`).join(", ")}`);
 await noJs.close();
 
-const calm = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
-const p4 = await calm.newPage();
-await p4.goto(url, { waitUntil: "networkidle" });
-await p4.waitForTimeout(1500);
-for (let y = 0; y < 6; y++) {
-  await p4.mouse.wheel(0, 700);
-  await p4.waitForTimeout(150);
+// The same load and scroll with and without reduced motion: a text counts only when reduced motion is what hides it,
+// not a responsive alternate (a short label kept for narrow screens) or a control the browser cannot run here.
+async function scrolledThrough(reducedMotion) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion });
+  const p = await context.newPage();
+  await p.goto(url, { waitUntil: "networkidle" });
+  await p.waitForTimeout(1500);
+  for (let y = 0; y < 6; y++) {
+    await p.mouse.wheel(0, 700);
+    await p.waitForTimeout(150);
+  }
+  const running = await p.evaluate(() => document.getAnimations()
+    .filter((a) => a.playState === "running" && a.effect?.getComputedTiming().duration > 0)
+    .map((a) => a.animationName || a.transitionProperty || a.constructor.name));
+  const hidden = await p.evaluate(HIDDEN_TEXT);
+  await context.close();
+  return { running, hidden };
 }
-const running = await p4.evaluate(() => document.getAnimations()
-  .filter((a) => a.playState === "running" && a.effect?.getComputedTiming().duration > 0)
-  .map((a) => a.animationName || a.transitionProperty || a.constructor.name));
-const hiddenCalm = await p4.evaluate(HIDDEN_TEXT);
-if (running.length) faults.push(`under reduced motion ${running.length} animations still run: ${[...new Set(running)].slice(0, 5).join(", ")}`);
-if (hiddenCalm.length) faults.push(`under reduced motion ${hiddenCalm.length} texts stay hidden, e.g. "${hiddenCalm[0]}"`);
-await calm.close();
+const calm = await scrolledThrough("reduce");
+const moving = await scrolledThrough("no-preference");
+const hiddenCalm = calm.hidden.filter((t) => !moving.hidden.includes(t));
+if (calm.running.length) faults.push(`under reduced motion ${calm.running.length} animations still run: ${[...new Set(calm.running)].slice(0, 5).join(", ")}`);
+if (hiddenCalm.length) faults.push(`under reduced motion ${hiddenCalm.length} texts stay hidden that show without it, e.g. "${hiddenCalm[0]}"`);
 
 await browser.close();
 server?.close();
