@@ -77,7 +77,7 @@ python evals/bench/rank.py . bench-runs/landing-from-brief && python evals/bench
 | 路径 | 内容 |
 |---|---|
 | `SKILL.md` | 工作顺序、规则、来自评审的规则、决策表、页眉、验证和上线检查 |
-| `kit/` | 可复制到网站中的现成部件：`system.md`（站点体系和需求模板）、`tokens.css`、`motion.css`、`ScrubHero.tsx`、`scrub-model.ts`、`field.ts`、`scene.ts`、`theme.js`、`check-page.mjs`（横向滚动、无脚本、减弱动效和文字渐隐检查，并附截图），以及计数器（`visits.py`、`geo.py`、`visits.sql`） |
+| `kit/` | 可复制到网站中的现成部件：`system.md`（站点体系和需求模板）、`tokens.css`、`motion.css`、`ScrubHero.tsx`、`scrub-model.ts`、`field.ts`、`scene.ts`、`theme.js`、`check-page.mjs`（横向滚动、无脚本、减弱动效、文字渐隐和标题层级检查，并附截图），以及计数器（`visits.py`、`geo.py`、`visits.sql`） |
 | `references/sign-in.md` | 登录与身份提供方（Keycloak、Microsoft、第二因素、邮件、升级） |
 | `references/performance-3d.md` | 让含 3D 或大量动效的页面保持流畅 |
 | `references/tracking.md` | 无 cookie 的计数器、它的局限和替代方案 |

@@ -77,7 +77,7 @@ python evals/bench/rank.py . bench-runs/landing-from-brief && python evals/bench
 | 경로 | 내용 |
 |---|---|
 | `SKILL.md` | 작업 순서, 규칙, 리뷰에서 나온 규칙, 결정 표, 헤더, 검증, 런치 점검 |
-| `kit/` | 사이트에 복사해 쓰는 부품: `system.md`(사이트 시스템과 브리프 템플릿), `tokens.css`, `motion.css`, `ScrubHero.tsx`, `scrub-model.ts`, `field.ts`, `scene.ts`, `theme.js`, `check-page.mjs`(가로 스크롤, 스크립트 없음, reduced-motion, 흐려진 텍스트 검사와 스크린샷), 그리고 카운터(`visits.py`, `geo.py`, `visits.sql`) |
+| `kit/` | 사이트에 복사해 쓰는 부품: `system.md`(사이트 시스템과 브리프 템플릿), `tokens.css`, `motion.css`, `ScrubHero.tsx`, `scrub-model.ts`, `field.ts`, `scene.ts`, `theme.js`, `check-page.mjs`(가로 스크롤, 스크립트 없음, reduced-motion, 흐려진 텍스트, 제목 수준 검사와 스크린샷), 그리고 카운터(`visits.py`, `geo.py`, `visits.sql`) |
 | `references/sign-in.md` | 로그인과 ID 공급자(Keycloak, Microsoft, 2단계 인증, 메일, 업그레이드) |
 | `references/performance-3d.md` | 3D나 무거운 모션이 있는 페이지를 부드럽게 유지하는 방법 |
 | `references/tracking.md` | 쿠키 없는 카운터, 그 한계와 대안 |
