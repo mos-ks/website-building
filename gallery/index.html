@@ -12,11 +12,11 @@
   body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
   main { padding:48px clamp(16px, 4vw, 56px) 64px; }
   h1 { font:600 clamp(26px, 3.2vw, 38px)/1.15 ui-monospace, "Cascadia Mono", Consolas, monospace; margin:0 0 12px; }
-  p.lead { margin:0 0 8px; color:var(--ink-2); max-width:70ch; }
+  p.lead { margin:0 0 8px; color:var(--ink-2); }
   a { color:var(--link); }
   h2 { font-size:18px; font-weight:600; margin:40px 0 6px; }
-  h2 + p { margin:0 0 16px; color:var(--ink-2); max-width:70ch; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap:20px; }
+  h2 + p { margin:0 0 16px; color:var(--ink-2); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap:20px; }
   .card { display:block; text-decoration:none; color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
   .card img { display:block; width:100%; height:auto; aspect-ratio:16/10; object-fit:cover; border-bottom:1px solid var(--line); }
   .card span { display:block; padding:10px 14px; font-size:15px; }
