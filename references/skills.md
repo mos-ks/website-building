@@ -6,6 +6,7 @@ Surveyed on 2026-11-23. Installed by copying the skill folders into `~/.claude/s
 |---|---|---|---|
 | Direction | `frontend-design` | anthropics/skills | Plan, check against the brief, build, critique. Names the common generated looks. |
 | Direction | `impeccable`, `unslop` | already installed | Direction from the product; audit for generated-looking UI |
+| Direction | awesome-design-md (not a skill: a library) | VoltAgent/awesome-design-md, MIT | DESIGN.md files for 84 public sites (Linear, Stripe, Vercel, Notion, Apple and others): tokens, type scale, components, do's and don'ts, breakpoints. See Reference looks below |
 | Copy | `copywriting`, `cro` | coreyhaines31/marketingskills | Supportable claims, above-the-fold order, what to change first |
 | Page structure | `landing-page` | MengTo/Skills | Section order and conversion patterns |
 | Scene | `gsap-core`, `gsap-timeline`, `gsap-react` | greensock/gsap-skills | Timelines, `useGSAP` scope and cleanup, reduced motion with `matchMedia` |
@@ -16,6 +17,21 @@ Surveyed on 2026-11-23. Installed by copying the skill folders into `~/.claude/s
 | Final gate | `accessibility`, `fixing-metadata`, `seo`, `schema` | addyosmani, ibelick, coreyhaines31 | Reduced motion, tags, structured data |
 
 Read but not installed: taste-skill (its motion and scenes references are worth reading; it ships its own static starter that fights a component build), make-interfaces-feel-better, design-motion-principles, vercel web-design-guidelines.
+
+## Reference looks
+
+When the owner names a site the product should look like, check whether [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) has it (`design-md/<site>/DESIGN.md`, checked 2026-12 with 84 sites). Read that file for how the site is built, not for what it looks like:
+
+| Take | Leave |
+|---|---|
+| How many accents it allows and where (Linear: one, only on the mark, the main button, focus and links) | The brand's own colours, typeface, logo shapes and wording |
+| The size of its scales: surface steps, type sizes, radii, spacing | Its proprietary fonts (the files name substitutes) |
+| Its Don'ts, which are often rules this kit already has in other words | A dark-only or light-only page: this kit ships both themes |
+| How it collapses at each breakpoint | Anything that breaks a rule in `kit/system.md` |
+
+The product keeps its own world, accent and signature mark from the brief. A page that copies a brand's look reads as that brand: it misleads visitors and gives the product no face of its own.
+
+The files also show what a complete DESIGN.md holds; use their section list for the product's own (Order of work, step 2). They are extracted from public CSS by a third party and can be stale or wrong; each has a Known Gaps section. Google's `@google/design.md` package lints the format (`npx @google/design.md lint DESIGN.md`).
 
 ## Where the skills agree
 
