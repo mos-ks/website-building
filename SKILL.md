@@ -168,7 +168,7 @@ Every item in the header must make sense for a visitor who needs it. Decide by w
 
 ## Verify
 
-Run `kit/check-page.mjs` on every page before you call the site done, fix what it lists, run it again until it finds nothing, then look at the three screenshots yourself. The full-page one is how a reviewer, a link preview or a printout sees the page: nothing in it may look faded, half drawn or empty. It covers the sweep below and the reduced-motion and no-script checks; the rest of this table still needs eyes.
+Run `kit/check-page.mjs` on every page before you call the site done, fix what it lists, run it again until it finds nothing, then look at the three screenshots yourself. It serves a folder itself, so a preview server is rarely needed; if you start one, note its process id and stop that process only. Never stop servers by name (`taskkill /IM python.exe`, `pkill node`): that also ends the owner's other programs and any job running beside yours. The full-page one is how a reviewer, a link preview or a printout sees the page: nothing in it may look faded, half drawn or empty. It covers the sweep below and the reduced-motion and no-script checks; the rest of this table still needs eyes.
 
 | What | How |
 |---|---|
