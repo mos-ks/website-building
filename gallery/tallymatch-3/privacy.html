@@ -1,62 +1,59 @@
 <!doctype html>
-<html lang="en" class="no-js">
+<html lang="en" class="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy · Tallymatch</title>
-<meta name="description" content="What Tallymatch does with the email address you give when you request early access.">
-<meta name="theme-color" content="#141415">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
+<title>Privacy: Tallymatch</title>
+<meta name="theme-color" content="#fafaf9">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<link rel="icon" href="./favicon.png" type="image/png" sizes="64x64">
-<link rel="stylesheet" href="./assets/site.css">
-<script src="./assets/theme.js"></script>
-<script type="module" src="./assets/site.js"></script>
+<link rel="icon" href="./favicon.png" type="image/png" sizes="32x32">
+<link rel="stylesheet" href="./css/site.css">
+<script src="./js/theme.js"></script>
+<script type="module" src="./js/main.js"></script>
 </head>
 <body>
 <div class="site">
 
-<header class="header px-page">
+<header class="bar px-page">
   <a class="brand" href="./" aria-label="Tallymatch, home">
-    <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <path d="M5 5v14M9.5 5v14M14 5v14M18.5 5v14"/>
-      </g>
-      <path class="mark-cross" d="M3 16.5 21 7.5" fill="none" stroke-width="2.25" stroke-linecap="round"/>
-    </svg>
+    <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect class="mark-bg" width="28" height="28" rx="6"/><path class="mark-ink" d="M7 10h9M7 15h6M7 20h4M16.5 17.5l2.5 2.5 4.5-5.5"/></svg>
     <span class="brand-name">Tallymatch</span>
     <span class="stage">Early access</span>
   </a>
-  <div class="header-actions">
-    <button type="button" class="theme-toggle press" data-theme-toggle aria-label="Switch between light and dark theme">
-      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+  <div class="bar-right">
+    <button class="icon-btn press" type="button" data-theme-toggle aria-label="Switch to dark theme">
+      <svg class="icon theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      <svg class="icon theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
     </button>
-    <a class="button press" href="./#access">Request access</a>
+    <a class="btn btn-small press" href="./#request">Request access</a>
   </div>
 </header>
 
-<main class="plain px-page">
-<div>
-<h1 class="display">Privacy</h1>
-<p class="draft">Draft for review. The operator's name and address, the hosting provider and the mail provider are still to be filled in and approved before this page goes live.</p>
+<main class="doc px-page">
+<h1>Privacy</h1>
+<p>This page says what this website collects and why. It covers the website only, not the Tallymatch app.</p>
+<h2>Who is responsible</h2>
+<p>[Operator name, postal address and contact email: to be added by the owner before this page goes live.]</p>
 <h2>What we collect</h2>
-<p>When you request early access, we store the email address you type and the time of the request. Nothing else is asked for.</p>
-<h2>What we use it for</h2>
-<p>To reply to your request with a slot for a setup call, and to write to you about your early access. We do not sell it or pass it on for marketing.</p>
+<ul>
+<li>Your email address, when you request early access. We use it only to reply to your request and to arrange a setup call.</li>
+<li>Nothing else. The page sets no cookies and uses no analytics, advertising or tracking services. It loads no fonts or scripts from other companies.</li>
+</ul>
+<h2>Your theme choice</h2>
+<p>If you press the light or dark theme button, your browser keeps that choice on your device. It is never sent to us.</p>
 <h2>How long we keep it</h2>
-<p>Until you ask us to delete it, or 12 months after your last contact with us if you do not become a customer.</p>
-<h2>Cookies and tracking</h2>
-<p>This site sets no cookies and uses no third-party tracking or fonts. If you switch the theme, your choice is kept in your browser's local storage and never sent to us.</p>
+<p>We keep your email address until early access ends or until you ask us to delete it, whichever comes first.</p>
 <h2>Your rights</h2>
-<p>You can ask to see, correct or delete your data at any time by replying to any email from us.</p>
-</div>
+<p>You can ask us at any time which data we hold about you, to correct it or to delete it, by writing to the contact address above. You can also complain to your data protection authority.</p>
 </main>
 
-<footer class="footer px-page">
-  <span>Tallymatch, early access 2026</span>
-  <nav aria-label="Legal">
-    <a href="./privacy.html">Privacy</a>
-  </nav>
+<footer class="foot px-page">
+  <p>Tallymatch, early access</p>
+  <ul>
+    <li><a href="./privacy.html">Privacy</a></li>
+    <li><a href="./#request">Request access</a></li>
+  </ul>
 </footer>
 
 </div>

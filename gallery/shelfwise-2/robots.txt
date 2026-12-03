@@ -1,3 +1,4 @@
+# AI training crawlers: not allowed anywhere.
 User-agent: GPTBot
 User-agent: ClaudeBot
 User-agent: anthropic-ai
@@ -12,5 +13,7 @@ User-agent: Omgilibot
 User-agent: ImagesiftBot
 Disallow: /
 
+# Everyone else, search engines and answer assistants included.
 User-agent: *
 Disallow: /api/
+Disallow: /access-sent.html

@@ -1,15 +1,10 @@
-// The figures the hero shows, from the deli's real stock export (data/stock.csv, anonymised).
-// Every figure the page prints comes from here. Shelfwise counts a product as out of stock by
-// day N when its stock today, sold at the estimated daily rate, is gone by the end of day N:
-// stock / daily sales, rounded up to a whole day. The low and high daily estimates give the
-// range. With fewer than 7 days of history there is no estimate. The forecast ends at day 14.
+// The hero's model: for every day of the slider, what Shelfwise reports for each product.
+// Data: data/stock.csv, an anonymised export from a deli in the beta (copied here unchanged).
+// Rules from product.md: estimates need 7 days of history; forecasts reach 14 days ahead;
+// the range comes from the low and high daily sales estimate.
 ;(function (root) {
-  var HORIZON = 14
-  var MIN_HISTORY = 7
-  var REST_DAY = 7
-
-  // product, supplier, stock_today, avg_daily_sales, low_daily, high_daily, days_history
   var STOCK = [
+    // product, supplier, stock_today, avg_daily_sales, low_daily, high_daily, days_history
     ['Sourdough loaf', 'Hart Bakery', 18, 9.0, 7.5, 10.5, 28],
     ['Oat milk 1L', 'Northgate Wholesale', 24, 3.2, 2.6, 3.8, 28],
     ['Free-range eggs 6', 'Ashby Farm', 30, 4.1, 3.5, 4.8, 28],
@@ -23,78 +18,122 @@
     ['Kombucha ginger', 'Northgate Wholesale', 20, 1.1, 0.7, 1.6, 28],
     ['Seasonal pie', 'Hart Bakery', 6, 2.0, null, null, 4],
   ]
+  var HORIZON = 14
+  var MIN_HISTORY = 7
+  var REST_DAY = 7
 
-  // The day a product's stock is gone at a given daily rate, as a whole day from today.
-  function dayGone(stock, perDay) {
-    return Math.ceil(Math.round((stock / perDay) * 1e6) / 1e6)
+  // The day, counted from today, by whose end the stock reaches zero at a given rate of sales.
+  function outDay(stock, perDay) {
+    return Math.ceil(stock / perDay - 1e-9)
   }
 
-  var rows = STOCK.map(function (r, i) {
-    var known = r[6] >= MIN_HISTORY && r[4] != null && r[5] != null
+  var products = STOCK.map(function (r, i) {
+    var p = { id: 'p' + i, name: r[0], supplier: r[1], stock: r[2], avg: r[3], low: r[4], high: r[5], history: r[6] }
+    if (p.history < MIN_HISTORY || p.low == null || p.high == null) {
+      p.forecast = null
+    } else {
+      p.forecast = {
+        day: outDay(p.stock, p.avg), // likeliest
+        earliest: outDay(p.stock, p.high), // on a busy run
+        latest: outDay(p.stock, p.low), // on a quiet run
+      }
+    }
+    return p
+  })
+
+  // Suppliers in the order the export names them; inside each, the soonest out first, no estimate last.
+  var suppliers = []
+  products.forEach(function (p) {
+    if (suppliers.indexOf(p.supplier) < 0) suppliers.push(p.supplier)
+  })
+  var groups = suppliers.map(function (s) {
     return {
-      id: 'p' + i,
-      name: r[0],
-      supplier: r[1],
-      stock: r[2],
-      avg: r[3],
-      low: r[4],
-      high: r[5],
-      history: r[6],
-      known: known,
-      // At the average rate, at the high rate (earliest), at the low rate (latest).
-      day: known ? dayGone(r[2], r[3]) : null,
-      earliest: known ? dayGone(r[2], r[5]) : null,
-      latest: known ? dayGone(r[2], r[4]) : null,
+      supplier: s,
+      products: products
+        .filter(function (p) {
+          return p.supplier === s
+        })
+        .sort(function (a, b) {
+          var da = a.forecast ? a.forecast.day : 1e9
+          var db = b.forecast ? b.forecast.day : 1e9
+          return da - db
+        }),
     }
   })
 
-  // Soonest first; products without an estimate last. The order never changes with the slider.
-  rows.sort(function (a, b) {
-    if (a.known !== b.known) return a.known ? -1 : 1
-    if (!a.known) return 0
-    return a.day - b.day || a.earliest - b.earliest || a.latest - b.latest
-  })
-
-  // What Shelfwise says about a product for a delivery on day d.
-  function verdict(row, d) {
-    if (!row.known) return 'unknown'
-    if (row.day <= d) return 'out'
-    if (row.earliest <= d) return 'may'
-    return 'lasts'
+  // What a product shows for a delivery on day d: out by then, may be out, in stock, or no estimate.
+  function verdict(p, d) {
+    if (!p.forecast) return 'none'
+    if (p.forecast.day <= d) return 'out'
+    if (p.forecast.earliest <= d) return 'maybe'
+    return 'ok'
   }
 
-  // The reorder list for a delivery on day d: products out or possibly out by then, by supplier.
-  function reorder(d) {
-    var groups = {}
-    rows.forEach(function (row) {
-      var v = verdict(row, d)
-      if (v !== 'out' && v !== 'may') return
-      ;(groups[row.supplier] = groups[row.supplier] || []).push({ row: row, verdict: v })
+  function summary(d) {
+    var out = 0
+    var maybe = 0
+    var none = 0
+    var from = {}
+    products.forEach(function (p) {
+      var v = verdict(p, d)
+      if (v === 'out') out++
+      if (v === 'maybe') maybe++
+      if (v === 'none') none++
+      if (v === 'out' || v === 'maybe') from[p.supplier] = 1
     })
-    return Object.keys(groups)
-      .sort()
-      .map(function (s) {
-        return { supplier: s, items: groups[s] }
-      })
+    return { out: out, maybe: maybe, none: none, listed: out + maybe, suppliers: Object.keys(from).length }
   }
 
-  function counts(d) {
-    var c = { out: 0, may: 0, lasts: 0, unknown: 0 }
-    rows.forEach(function (row) {
-      c[verdict(row, d)]++
-    })
-    return c
+  // The panel's words, shared by the page script and the generator of the static HTML,
+  // so the page reads the same with and without script.
+  var words = {
+    verdict: { out: 'Out', maybe: 'May run out', ok: 'In stock', none: '' },
+    day: function (p) {
+      if (!p.forecast) return 'Not enough history: ' + p.history + ' days of sales'
+      return p.forecast.day > HORIZON ? 'after ' + HORIZON : 'day ' + p.forecast.day
+    },
+    from: function (p) {
+      if (!p.forecast || p.forecast.earliest >= p.forecast.day) return ''
+      return 'from ' + p.forecast.earliest
+    },
+    group: function (n) {
+      return n === 0 ? 'none on the list' : n + ' on the list'
+    },
+    total: function (d) {
+      var s = summary(d)
+      if (s.listed === 0) return 'Nothing runs out by day ' + d + '.'
+      return (
+        'On the list for day ' + d + ': ' + s.listed + (s.listed === 1 ? ' product' : ' products') +
+        ' from ' + s.suppliers + (s.suppliers === 1 ? ' supplier' : ' suppliers') +
+        (s.maybe ? ', ' + s.maybe + ' of them may last.' : '.')
+      )
+    },
+    value: function (d) {
+      return 'Delivery on day ' + d
+    },
+    short: function (d) {
+      return 'day ' + d
+    },
+  }
+
+  function listedIn(group, d) {
+    return group.products.filter(function (p) {
+      var v = verdict(p, d)
+      return v === 'out' || v === 'maybe'
+    }).length
   }
 
   var model = {
+    words: words,
+    listedIn: listedIn,
     HORIZON: HORIZON,
     MIN_HISTORY: MIN_HISTORY,
     REST_DAY: REST_DAY,
-    rows: rows,
+    products: products,
+    groups: groups,
     verdict: verdict,
-    reorder: reorder,
-    counts: counts,
+    summary: summary,
   }
-  if (typeof module === 'object' && module.exports) module.exports = model
-  else root.ShelfwiseModel = model
+  if (typeof module !== 'undefined' && module.exports) module.exports = model
+  else root.Shelfwise = model
 })(this)

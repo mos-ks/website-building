@@ -20,7 +20,7 @@ One system for product landing sites. A new site reuses all of it and fills in t
 
 ## Page order
 
-1. Hero: a headline that says in one plain sentence what the product does for the visitor, one or two lead lines, the registration start with one line on the price or stage and what happens next, and beside them the hero object. The whole row fits the first screen at 1280x800: one line per row, every row that needs action visible, the grouping and tints kept, and only the rows that need nothing folded into one line.
+1. Hero: a headline that says in one plain sentence what the product does for the visitor, one or two lead lines, the registration start with one line on the price or stage and what happens next, and beside them the hero object. The whole row fits the first screen at 1280x800: one line per row, no text under 12px, every row that needs action visible, the grouping and tints kept, and only the rows that need nothing folded into one line.
 2. What people use it for (three or four uses).
 3. How it works (three steps, numbered because they are a sequence).
 4. At most one more section the visitor handles, if it shows something the hero does not.

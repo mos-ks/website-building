@@ -2,7 +2,7 @@
 // Chromium and reports: sideways scroll at any width from 320 to 1440, words missing without script,
 // text hidden or animations still running under reduced motion, text left faded in a capture that does not
 // scroll (a full-page screenshot, a link preview, print), heading levels that skip (an h3 with no h2 above it)
-// or a page without exactly one h1, a hero row that runs past the first screen at 1280x800 or 1440x900, a cream page or a coloured stripe down one side of a box, font CDN requests, failed requests and console errors. Notes headings whose line breaks differ under text-wrap balance and pretty, at 390 and 1440px,
+// or a page without exactly one h1, a hero row that runs past the first screen at 1280x800 or 1440x900, text smaller than 12px, a cream page or a coloured stripe down one side of a box, font CDN requests, failed requests and console errors. Notes headings whose line breaks differ under text-wrap balance and pretty, at 390 and 1440px,
 // with both versions. Saves a desktop, a full-page and a phone screenshot beside the folder. Exits 1 when it
 // finds a fault.
 //
@@ -191,6 +191,25 @@ const HERO_FIT = () => {
   return { box: name(box), bottom: Math.round(box.getBoundingClientRect().bottom + scrollY), height: innerHeight, tallest: tallest ? name(tallest) : null };
 };
 
+// Visible text set smaller than 12px (codes and figures included), grouped by size with a few samples. Fitting a
+// panel by shrinking type is the usual cause; screen-reader-only text is skipped.
+const SMALL_TEXT = () => {
+  const found = {};
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (!n.data.trim()) continue;
+    const el = n.parentElement;
+    const style = getComputedStyle(el);
+    if (style.visibility === "hidden" || !el.getClientRects().length || el.closest("[aria-hidden='true'], .sr-only, .visually-hidden")) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width <= 1 || r.height <= 1) continue;
+    const size = Math.round(parseFloat(style.fontSize) * 10) / 10;
+    if (size >= 12) continue;
+    (found[size] ??= []).push(n.data.trim().replace(/\s+/g, " ").slice(0, 30));
+  }
+  return Object.entries(found).map(([size, texts]) => `${size}px (${texts.length}): "${texts.slice(0, 3).join('", "')}"`);
+};
+
 // Every visible h1 to h3 with its lines as rendered: words grouped by the line box they sit on.
 const HEADING_LINES = () => {
   const out = [];
@@ -285,6 +304,8 @@ const outline = await page.evaluate(HEADING_ORDER);
 if (outline.h1 !== 1) faults.push(`the page has ${outline.h1} h1 headings; it needs exactly one`);
 if (outline.skips.length) faults.push(`heading levels skip ${outline.skips.length} times, so screen-reader heading navigation loses the outline: ${outline.skips.slice(0, 3).join("; ")}. Use the next level down and style it with a class`);
 const words = ((await page.evaluate(() => document.body.innerText)).match(/\S+/g) || []).length;
+const small = await page.evaluate(SMALL_TEXT);
+if (small.length) faults.push(`text smaller than 12px: ${small.join("; ")}. Fit a dense panel with spacing and one line per row, not with smaller type`);
 for (const [w, h] of [[1440, 900], [1280, 800]]) {
   await page.setViewportSize({ width: w, height: h });
   await page.evaluate(() => window.scrollTo(0, 0));

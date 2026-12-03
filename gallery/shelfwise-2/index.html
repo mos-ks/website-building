@@ -5,272 +5,172 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Shelfwise: see which products will run out before your next delivery</title>
-<meta name="description" content="Shelfwise reads your till's sales export and stock count and lists, per supplier, which products will run out before your next delivery. Free beta for 40 independent shops.">
+<title>Shelfwise: see which products run out before your next delivery</title>
+<meta name="description" content="Shelfwise reads your till's sales export and stock count, shows which products will run out before your next delivery, and writes the reorder list by supplier. Free beta for 40 shops.">
 <meta name="theme-color" content="#fafaf9">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Shelfwise">
-<meta property="og:title" content="See which products will run out before your next delivery">
-<meta property="og:description" content="A reorder list per supplier from your till's sales export. Free beta for 40 independent shops.">
-<meta property="og:image" content="og.png">
+<meta property="og:title" content="Shelfwise: see which products run out before your next delivery">
+<meta property="og:description" content="The reorder list for a small shop, grouped by supplier, from the till's sales export. Free beta for 40 shops.">
+<meta property="og:image" content="/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Shelfwise reorder list for a deli in the beta, with a delivery in 7 days: 5 of 12 products run out, 3 may run out.">
+<meta property="og:image:alt" content="Shelfwise's reorder list for a deli, for a delivery in 7 days: 8 products from 5 suppliers.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="site.css">
-<script src="theme.js"></script>
-<script src="model.js" defer></script>
-<script src="app.js" defer></script>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="icon" href="./favicon.png" type="image/png" sizes="64x64">
+<link rel="stylesheet" href="./css/site.css">
+<script src="./js/theme.js"></script>
+<script type="module" src="./js/main.js"></script>
 </head>
 <body>
 <div class="site">
 <a class="skip" href="#main">Skip to content</a>
 <header class="header px-page">
   <a class="brand" href="./" aria-label="Shelfwise, home">
-    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="19" height="19" rx="3.5" class="mark-box"/><path d="M6 9h7M6 15h10" class="mark-shelf"/><path d="M15.5 5.5v13" class="mark-line"/></svg>
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="3" rx="1"/><rect x="3" y="10.5" width="18" height="3" rx="1"/><rect class="mark-low" x="3" y="17" width="7" height="3" rx="1"/></svg>
     <span class="brand-name">Shelfwise</span>
+    <span class="tag">Beta</span>
   </a>
-  <span class="tag">Beta</span>
   <div class="header-right">
-    <button class="icon-button press" type="button" data-theme-toggle aria-label="Switch theme">
+    <button class="icon-btn press" type="button" data-theme-toggle aria-label="Switch to dark theme" hidden>
       <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
     </button>
-    <a class="button button-small press" href="#access">Request access</a>
+    <a class="btn btn-small press" href="#access">Request access</a>
   </div>
 </header>
 
 <main id="main">
-  <section class="hero px-page" aria-labelledby="hero-title">
-    <div class="hero-lead">
-      <h1 id="hero-title" class="display">See which products will run out before your next delivery</h1>
-      <p class="lead">Shelfwise reads your till's daily sales export and today's stock count, and gives you a reorder list grouped by supplier. For independent shops with one location and up to about 800 products.</p>
-
-      <form class="access" id="access" action="./api/access" method="post" data-access>
-        <label class="access-label" for="email-hero">Email</label>
-        <div class="access-row">
-          <input id="email-hero" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" placeholder="you@yourshop.com" aria-describedby="email-hero-note">
-          <button class="button press" type="submit">Request access</button>
-        </div>
-        <div class="hp" aria-hidden="true"><label for="website-hero">Leave this field empty</label><input id="website-hero" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-        <p class="access-error" id="email-hero-error" hidden></p>
-        <p class="access-done" role="status"></p>
-        <ul class="facts" id="email-hero-note">
-          <li><strong>Free</strong> during the beta. No prices yet.</li>
-          <li><strong>40 shops</strong> in the beta.</li>
-          <li>We read every request and <strong>reply by email within 2 working days</strong>.</li>
-        </ul>
-      </form>
-    </div>
-
-    <figure class="hero-figure" data-scene="hero">
-      <div class="panel">
-        <div class="panel-head">
-          <p class="panel-title"><span class="strong">Reorder list</span> <span class="muted">· a deli in the beta, 12 products</span></p>
-          <ul class="legend" aria-hidden="true">
-            <li><span class="key key-band"></span>Low to high estimate</li>
-            <li><span class="key key-tick"></span>Average sales</li>
-            <li><span class="key key-delivery"></span>Delivery</li>
-          </ul>
-        </div>
-
-        <div class="list" data-list>
-          <div class="axis" aria-hidden="true">
-            <span class="axis-name">Product</span>
-            <span class="axis-scale"><span>Today</span><span>Day 7</span><span>Day 14</span></span>
-            <span class="axis-days">Run-out day</span>
-            <span class="axis-verdict">By delivery</span>
-          </div>
-<!-- rows:start -->
-    <div class="group">
-      <p class="group-head"><span class="group-name">Hart Bakery</span> <span class="group-count" data-group="0">1 runs out</span></p>
-      <ul class="rows">
-      <li class="row is-out" data-p="0">
-        <span class="row-name">Sourdough loaf</span>
-        <svg class="row-bar" viewBox="0 0 140 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line class="bar-track" x1="0" y1="6" x2="140" y2="6"/><rect class="bar-band" x="17.14" y="3" width="6.86" height="6"/><line class="bar-tick" x1="20" y1="0" x2="20" y2="12"/><line class="bar-delivery" x1="70" y1="0" x2="70" y2="12" data-delivery-line/></svg>
-        <span class="row-days"><span aria-hidden="true">2–3</span><span class="sr">, run-out between day 2 and day 3</span></span>
-        <span class="row-verdict"><span class="sr">: </span><span data-verdict>Runs out day 2</span></span>
-      </li>
-      <li class="row is-enough" data-p="8">
-        <span class="row-name">Chilli jam</span>
-        <svg class="row-bar" viewBox="0 0 140 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line class="bar-track" x1="0" y1="6" x2="140" y2="6"/><rect class="bar-band" x="116.67" y="3" width="23.33" height="6"/><line class="bar-delivery" x1="70" y1="0" x2="70" y2="12" data-delivery-line/></svg>
-        <span class="row-days"><span aria-hidden="true">12–14+</span><span class="sr">, run-out between day 12 and beyond the 14-day forecast</span></span>
-        <span class="row-verdict"><span class="sr">: </span><span data-verdict>Enough</span></span>
-      </li>
-      <li class="row is-none" data-p="11">
-        <span class="row-name">Seasonal pie</span>
-        <svg class="row-bar" viewBox="0 0 140 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line class="bar-track" x1="0" y1="6" x2="140" y2="6"/><line class="bar-delivery" x1="70" y1="0" x2="70" y2="12" data-delivery-line/></svg>
-        <span class="row-days"><span aria-hidden="true">–</span><span class="sr">, run-out no estimate, 4 days of sales history</span></span>
-        <span class="row-verdict"><span class="sr">: </span><span data-verdict>Not enough history</span></span>
-      </li>
-      </ul>
-    </div>
-    <div class="group">
-      <p class="group-head"><span class="group-name">Northgate Wholesale</span> <span class="group-count" data-group="1">1 runs out, 1 may run out</span></p>
-      <ul class="rows">
-      <li class="row is-out" data-p="7">
-        <span class="row-name">Hummus 200g</span>
-        <svg class="row-bar" viewBox="0 0 140 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line class="bar-track" x1="0" y1="6" x2="140" y2="6"/><rect class="bar-band" x="29.27" y="3" width="37.4" height="6"/><line class="bar-tick" x1="41.38" y1="0" x2="41.38" y2="12"/><line class="bar-delivery" x1="70" y1="0" x2="70" y2="12" data-delivery-line/></svg>
-        <span class="row-days"><span aria-hidden="true">3–7</span><span class="sr">, run-out between day 3 and day 7</span></span>
-        <span class="row-verdict"><span class="sr">: </span><span data-verdict>Runs out day 5</span></span>
-      </li>
-      <li class="row is-may" data-p="1">
-        <span class="row-name">Oat milk 1L</span>
-        <svg class="row-bar" viewBox="0 0 140 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line class="bar-track" x1="0" y1="6" x2="140" y2="6"/><rect class="bar-band" x="63.16" y="3" width="29.15" height="6"/><line class="bar-tick" x1="75" y1="0" x2="75" y2="12"/><line class="bar-delivery" x1="70" y1="0" x2="70" y2="12" data-delivery-line/></svg>
-        <span class="row-days"><span aria-hidden="true">7–10</span><span class="sr">, run-out between day 7 and day 10</span></span>
-        <span class="row-verdict"><span class="sr">: </span><span data-verdict>May run out</span></span>
-      </li>
-      <li class="row is-enough" data-p="4">
-        <span class="row-name">Olive oil 500ml</span>
-        <svg class="row-bar" viewBox="0 0 140 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line class="bar-track" x1="0" y1="6" x2="140" y2="6"/><rect class="bar-band" x="110" y="3" width="30" height="6"/><line class="bar-delivery" x1="70" y1="0" x2="70" y2="12" data-delivery-line/></svg>
-        <span class="row-days"><span aria-hidden="true">11–14+</span><span class="sr">, run-out between day 11 and beyond the 14-day forecast</span></span>
-        <span class="row-verdict"><span class="sr">: </span><span data-verdict>Enough</span></span>
-      </li>
-      <li class="row is-enough" data-p="10">
-        <span class="row-name">Kombucha ginger</span>
-        <svg class="row-bar" viewBox="0 0 140 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line class="bar-track" x1="0" y1="6" x2="140" y2="6"/><rect class="bar-band" x="125" y="3" width="15" height="6"/><line class="bar-delivery" x1="70" y1="0" x2="70" y2="12" data-delivery-line/></svg>
-        <span class="row-days"><span aria-hidden="true">13–14+</span><span class="sr">, run-out between day 13 and beyond the 14-day forecast</span></span>
-        <span class="row-verdict"><span class="sr">: </span><span data-verdict>Enough</span></span>
-      </li>
-      </ul>
-    </div>
-    <div class="group">
-      <p class="group-head"><span class="group-name">Ashby Farm</span> <span class="group-count" data-group="2">1 runs out, 2 may run out</span></p>
-      <ul class="rows">
-      <li class="row is-out" data-p="6">
-        <span class="row-name">Butter 250g</span>
-        <svg class="row-bar" viewBox="0 0 140 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line class="bar-track" x1="0" y1="6" x2="140" y2="6"/><rect class="bar-band" x="55.17" y="3" width="24.83" height="6"/><line class="bar-tick" x1="66.67" y1="0" x2="66.67" y2="12"/><line class="bar-delivery" x1="70" y1="0" x2="70" y2="12" data-delivery-line/></svg>
-        <span class="row-days"><span aria-hidden="true">6–8</span><span class="sr">, run-out between day 6 and day 8</span></span>
-        <span class="row-verdict"><span class="sr">: </span><span data-verdict>Runs out day 7</span></span>
-      </li>
-      <li class="row is-may" data-p="2">
-        <span class="row-name">Free-range eggs 6</span>
-        <svg class="row-bar" viewBox="0 0 140 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line class="bar-track" x1="0" y1="6" x2="140" y2="6"/><rect class="bar-band" x="62.5" y="3" width="23.21" height="6"/><line class="bar-tick" x1="73.17" y1="0" x2="73.17" y2="12"/><line class="bar-delivery" x1="70" y1="0" x2="70" y2="12" data-delivery-line/></svg>
-        <span class="row-days"><span aria-hidden="true">7–9</span><span class="sr">, run-out between day 7 and day 9</span></span>
-        <span class="row-verdict"><span class="sr">: </span><span data-verdict>May run out</span></span>
-      </li>
-      <li class="row is-may" data-p="3">
-        <span class="row-name">Aged cheddar 200g</span>
-        <svg class="row-bar" viewBox="0 0 140 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line class="bar-track" x1="0" y1="6" x2="140" y2="6"/><rect class="bar-band" x="63.64" y="3" width="63.64" height="6"/><line class="bar-tick" x1="87.5" y1="0" x2="87.5" y2="12"/><line class="bar-delivery" x1="70" y1="0" x2="70" y2="12" data-delivery-line/></svg>
-        <span class="row-days"><span aria-hidden="true">7–13</span><span class="sr">, run-out between day 7 and day 13</span></span>
-        <span class="row-verdict"><span class="sr">: </span><span data-verdict>May run out</span></span>
-      </li>
-      </ul>
-    </div>
-    <div class="group">
-      <p class="group-head"><span class="group-name">Lantern Roasters</span> <span class="group-count" data-group="3">1 runs out</span></p>
-      <ul class="rows">
-      <li class="row is-out" data-p="5">
-        <span class="row-name">Espresso beans 250g</span>
-        <svg class="row-bar" viewBox="0 0 140 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line class="bar-track" x1="0" y1="6" x2="140" y2="6"/><rect class="bar-band" x="50" y="3" width="50" height="6"/><line class="bar-tick" x1="69.23" y1="0" x2="69.23" y2="12"/><line class="bar-delivery" x1="70" y1="0" x2="70" y2="12" data-delivery-line/></svg>
-        <span class="row-days"><span aria-hidden="true">5–10</span><span class="sr">, run-out between day 5 and day 10</span></span>
-        <span class="row-verdict"><span class="sr">: </span><span data-verdict>Runs out day 7</span></span>
-      </li>
-      </ul>
-    </div>
-    <div class="group">
-      <p class="group-head"><span class="group-name">Coastline Fish</span> <span class="group-count" data-group="4">1 runs out</span></p>
-      <ul class="rows">
-      <li class="row is-out" data-p="9">
-        <span class="row-name">Smoked salmon 100g</span>
-        <svg class="row-bar" viewBox="0 0 140 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line class="bar-track" x1="0" y1="6" x2="140" y2="6"/><rect class="bar-band" x="25.81" y="3" width="74.19" height="6"/><line class="bar-tick" x1="42.11" y1="0" x2="42.11" y2="12"/><line class="bar-delivery" x1="70" y1="0" x2="70" y2="12" data-delivery-line/></svg>
-        <span class="row-days"><span aria-hidden="true">3–10</span><span class="sr">, run-out between day 3 and day 10</span></span>
-        <span class="row-verdict"><span class="sr">: </span><span data-verdict>Runs out day 5</span></span>
-      </li>
-      </ul>
-    </div>
-<!-- rows:end -->
-        </div>
-
-        <div class="control">
-          <button class="icon-button play press" type="button" data-play aria-label="Play: move the delivery from day 1 to day 14">
-            <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3l14 9-14 9z"/></svg>
-            <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
-          </button>
-          <div class="control-main">
-            <label class="control-label" for="delivery"><span data-delivery-text>Delivery in 7 days</span></label>
-            <input class="scrub" id="delivery" type="range" min="1" max="14" step="1" value="7" aria-valuetext="Delivery in 7 days: 5 of 12 products run out, 3 may run out" data-delivery>
-          </div>
-        </div>
-        <p class="panel-foot"><span data-summary>5 of 12 products run out, 3 may run out</span>. Move the slider to the day your next delivery arrives.</p>
+<section class="hero px-page" aria-labelledby="title">
+  <div class="hero-lead">
+    <h1 id="title" class="display">See which products run out before your next delivery, and reorder in time.</h1>
+    <p class="lead">Shelfwise reads your till's daily sales export and your stock count, and writes the reorder list grouped by supplier. For independent shops with one location and up to about 800 products.</p>
+    <form class="access" id="access" action="./api/access" method="post" data-access>
+      <label class="access-label" for="email-hero">Your email</label>
+      <div class="access-row">
+        <input id="email-hero" name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" spellcheck="false" placeholder="you@yourshop.com" aria-describedby="email-hero-note">
+        <button class="btn press" type="submit">Request access</button>
       </div>
-      <figcaption class="caption">Stock and sales from a real deli in the beta. Each row is one product: the band runs from the day it sells out if sales run high to the day it sells out if they run low, and the tick marks the day at average sales. A product with fewer than 7 days of sales gets no estimate.</figcaption>
-    </figure>
-  </section>
+      <p class="access-error" id="email-hero-error" hidden></p>
+      <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <input type="hidden" name="source" value="hero">
+      <p class="access-note" id="email-hero-note">Free during the beta, no prices yet. 40 shops. We read every request and reply by email within 2 working days.</p>
+      <p class="access-sent" role="status" hidden></p>
+    </form>
+  </div>
 
-  <section class="section px-page" aria-labelledby="case-title">
-    <h2 id="case-title" class="h2">One product, three possible days</h2>
-    <div class="case">
-      <p>The deli had 8 packs of smoked salmon. Over its 14 days of sales it sold 1.9 packs a day on average, with a low estimate of 0.8 and a high estimate of 3.1 a day.</p>
-      <p>At average sales the last pack goes on day 5. If sales run high it goes on day 3, if they run low on day 10. Shelfwise lists the salmon under Coastline Fish as "may run out" for a delivery on day 3 or 4, and as "runs out" from day 5, with the band from day 3 to day 10 beside it.</p>
+  <figure class="hero-panel">
+    <div class="panel">
+      <div class="panel-head">
+        <p class="panel-title">Reorder list <span class="muted">· a deli in the beta, 12 products</span></p>
+        <p class="panel-total" aria-live="polite" data-total><!--m:total-->8 products, 5 suppliers<!--/m:total--></p>
+      </div>
+      <div class="panel-control">
+        <label class="control-label" for="day">Next delivery in</label>
+        <input class="scrub" id="day" type="range" min="1" max="14" step="1" value="7" aria-valuetext="Next delivery in 7 days">
+        <output class="control-value" for="day" data-day><!--m:day-->7 days<!--/m:day--></output>
+        <button class="icon-btn icon-btn-line press" type="button" data-play aria-label="Play from 1 to 14 days" hidden>
+          <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3l14 9-14 9V3z"/></svg>
+          <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+        </button>
+      </div>
+      <ol class="reorder" aria-label="Products to reorder, by supplier" data-list><!--m:list--><li class="group"><p class="group-name">Hart Bakery</p><ul class="rows"><li class="row is-out"><span class="row-name">Sourdough loaf</span> <span class="row-stock">18 in stock</span><svg class="strip" viewBox="0 0 140 14" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line class="strip-axis" x1="0" y1="7" x2="140" y2="7"/><line class="strip-day" x1="70" y1="0" x2="70" y2="14"/><rect class="strip-range" x="17.14" y="4" width="6.86" height="6"/><line class="strip-mid" x1="20" y1="1" x2="20" y2="13"/></svg><span class="row-verdict">Runs out</span><span class="row-when"><span class="row-mid">2.0 days</span> <span class="row-range"><span class="sr-only">range </span>1.7–2.4</span></span></li></ul></li><li class="group"><p class="group-name">Northgate Wholesale</p><ul class="rows"><li class="row is-out"><span class="row-name">Hummus 200g</span> <span class="row-stock">12 in stock</span><svg class="strip" viewBox="0 0 140 14" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line class="strip-axis" x1="0" y1="7" x2="140" y2="7"/><line class="strip-day" x1="70" y1="0" x2="70" y2="14"/><rect class="strip-range" x="29.27" y="4" width="37.40" height="6"/><line class="strip-mid" x1="41.38" y1="1" x2="41.38" y2="13"/></svg><span class="row-verdict">Runs out</span><span class="row-when"><span class="row-mid">4.1 days</span> <span class="row-range"><span class="sr-only">range </span>2.9–6.7</span></span></li><li class="row is-may"><span class="row-name">Oat milk 1L</span> <span class="row-stock">24 in stock</span><svg class="strip" viewBox="0 0 140 14" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line class="strip-axis" x1="0" y1="7" x2="140" y2="7"/><line class="strip-day" x1="70" y1="0" x2="70" y2="14"/><rect class="strip-range" x="63.16" y="4" width="29.15" height="6"/><line class="strip-mid" x1="75" y1="1" x2="75" y2="13"/></svg><span class="row-verdict">May run out</span><span class="row-when"><span class="row-mid">7.5 days</span> <span class="row-range"><span class="sr-only">range </span>6.3–9.2</span></span></li></ul></li><li class="group"><p class="group-name">Coastline Fish</p><ul class="rows"><li class="row is-out"><span class="row-name">Smoked salmon 100g</span> <span class="row-stock">8 in stock</span><svg class="strip" viewBox="0 0 140 14" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line class="strip-axis" x1="0" y1="7" x2="140" y2="7"/><line class="strip-day" x1="70" y1="0" x2="70" y2="14"/><rect class="strip-range" x="25.81" y="4" width="74.19" height="6"/><line class="strip-mid" x1="42.11" y1="1" x2="42.11" y2="13"/></svg><span class="row-verdict">Runs out</span><span class="row-when"><span class="row-mid">4.2 days</span> <span class="row-range"><span class="sr-only">range </span>2.6–10.0</span></span></li></ul></li><li class="group"><p class="group-name">Ashby Farm</p><ul class="rows"><li class="row is-out"><span class="row-name">Butter 250g</span> <span class="row-stock">16 in stock</span><svg class="strip" viewBox="0 0 140 14" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line class="strip-axis" x1="0" y1="7" x2="140" y2="7"/><line class="strip-day" x1="70" y1="0" x2="70" y2="14"/><rect class="strip-range" x="55.17" y="4" width="24.83" height="6"/><line class="strip-mid" x1="66.67" y1="1" x2="66.67" y2="13"/></svg><span class="row-verdict">Runs out</span><span class="row-when"><span class="row-mid">6.7 days</span> <span class="row-range"><span class="sr-only">range </span>5.5–8.0</span></span></li><li class="row is-may"><span class="row-name">Free-range eggs 6</span> <span class="row-stock">30 in stock</span><svg class="strip" viewBox="0 0 140 14" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line class="strip-axis" x1="0" y1="7" x2="140" y2="7"/><line class="strip-day" x1="70" y1="0" x2="70" y2="14"/><rect class="strip-range" x="62.5" y="4" width="23.21" height="6"/><line class="strip-mid" x1="73.17" y1="1" x2="73.17" y2="13"/></svg><span class="row-verdict">May run out</span><span class="row-when"><span class="row-mid">7.3 days</span> <span class="row-range"><span class="sr-only">range </span>6.3–8.6</span></span></li><li class="row is-may"><span class="row-name">Aged cheddar 200g</span> <span class="row-stock">14 in stock</span><svg class="strip" viewBox="0 0 140 14" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line class="strip-axis" x1="0" y1="7" x2="140" y2="7"/><line class="strip-day" x1="70" y1="0" x2="70" y2="14"/><rect class="strip-range" x="63.64" y="4" width="63.63" height="6"/><line class="strip-mid" x1="87.5" y1="1" x2="87.5" y2="13"/></svg><span class="row-verdict">May run out</span><span class="row-when"><span class="row-mid">8.8 days</span> <span class="row-range"><span class="sr-only">range </span>6.4–12.7</span></span></li></ul></li><li class="group"><p class="group-name">Lantern Roasters</p><ul class="rows"><li class="row is-out"><span class="row-name">Espresso beans 250g</span> <span class="row-stock">9 in stock</span><svg class="strip" viewBox="0 0 140 14" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line class="strip-axis" x1="0" y1="7" x2="140" y2="7"/><line class="strip-day" x1="70" y1="0" x2="70" y2="14"/><rect class="strip-range" x="50" y="4" width="50.00" height="6"/><line class="strip-mid" x1="69.23" y1="1" x2="69.23" y2="13"/></svg><span class="row-verdict">Runs out</span><span class="row-when"><span class="row-mid">6.9 days</span> <span class="row-range"><span class="sr-only">range </span>5.0–10.0</span></span></li></ul></li><li class="fold">3 more products last past day 7</li><li class="fold">Seasonal pie: not enough history (4 days of sales, needs 7)</li><!--/m:list--></ol>
+      <div class="panel-foot">
+        <p class="legend" aria-hidden="true"><span class="key key-range"></span>low to high estimate <span class="key key-mid"></span>average <span class="key key-day"></span>delivery</p>
+        <button class="link-btn press" type="button" data-csv hidden>Download this list (CSV)</button>
+      </div>
     </div>
-  </section>
+    <figcaption class="caption">Real stock and sales from a deli in the beta. Days left is stock divided by daily sales: “runs out” at average sales, “may run out” only on a busy week.</figcaption>
+  </figure>
+</section>
 
-  <section class="section px-page" aria-labelledby="uses-title">
-    <h2 id="uses-title" class="h2">What shops use it for</h2>
-    <ul class="cards">
-      <li class="card"><h3 class="h3">One order per supplier</h3><p>The reorder list is grouped by supplier, as a CSV file or a printable page.</p></li>
-      <li class="card"><h3 class="h3">Products whose sales swing</h3><p>When sales vary a lot, you get a low and a high estimate instead of one day.</p></li>
-      <li class="card"><h3 class="h3">Up to two weeks ahead</h3><p>Pick any day up to 14 days from today: the day your next delivery arrives.</p></li>
-      <li class="card"><h3 class="h3">New products</h3><p>With fewer than 7 days of sales a product says "not enough history" instead of a guess.</p></li>
+<section class="section px-page" aria-labelledby="case">
+  <div class="split">
+    <h2 id="case" class="h2">Oat milk lasts a week, unless the week is busy</h2>
+    <div class="split-body">
+      <p>The deli in the beta has 24 cartons of oat milk and sells 3.2 a day on average. That lasts 7.5 days, so a weekly order looks safe.</p>
+      <p>On a busy week it sells up to 3.8 a day, and the cartons are gone after 6.3 days. For a delivery 7 days away, Shelfwise puts oat milk on the list as “may run out”, next to the other Northgate Wholesale items.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section px-page" aria-labelledby="how">
+  <h2 id="how" class="h2">How it works</h2>
+  <ol class="steps">
+    <li class="step">
+      <span class="step-n" aria-hidden="true">1</span>
+      <h3 class="h3">Upload two files</h3>
+      <p>The daily sales export your till already writes, as CSV, and your current stock count.</p>
+    </li>
+    <li class="step">
+      <span class="step-n" aria-hidden="true">2</span>
+      <h3 class="h3">Shelfwise estimates daily sales</h3>
+      <p>From the last 28 days, with each weekday weighted separately. Where sales vary a lot, you get a low and a high estimate.</p>
+    </li>
+    <li class="step">
+      <span class="step-n" aria-hidden="true">3</span>
+      <h3 class="h3">Pick your delivery day</h3>
+      <p>Up to 14 days ahead. You get the products that will be out by then, grouped by supplier, as a CSV or a printable page.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="section px-page" aria-labelledby="fit">
+  <div class="split">
+    <h2 id="fit" class="h2">Made for one shop that orders by hand</h2>
+    <ul class="facts">
+      <li><span class="fact-k">Shops</span><span class="fact-v">Corner shops, delis, bike shops, pharmacies</span></li>
+      <li><span class="fact-k">Size</span><span class="fact-v">One location, up to about 800 products</span></li>
+      <li><span class="fact-k">Reads</span><span class="fact-v">The till's daily sales export as CSV, and a stock count</span></li>
+      <li><span class="fact-k">Writes</span><span class="fact-v">A reorder list by supplier, as CSV or a printable page</span></li>
     </ul>
-  </section>
+  </div>
+</section>
 
-  <section class="section px-page" aria-labelledby="how-title">
-    <h2 id="how-title" class="h2">How it works</h2>
-    <ol class="steps">
-      <li class="step"><span class="step-n" aria-hidden="true">1</span><div><h3 class="h3">Bring your figures</h3><p>Upload your till's daily sales export as a CSV, with the current stock count.</p></div></li>
-      <li class="step"><span class="step-n" aria-hidden="true">2</span><div><h3 class="h3">Shelfwise estimates sales</h3><p>Each product's daily sales come from the last 28 days, with every weekday weighted separately.</p></div></li>
-      <li class="step"><span class="step-n" aria-hidden="true">3</span><div><h3 class="h3">Pick the delivery day</h3><p>You get the products that will be out of stock by then, grouped by supplier, to download as a CSV or print.</p></div></li>
-    </ol>
-  </section>
-
-  <section class="section px-page" aria-labelledby="fit-title">
-    <h2 id="fit-title" class="h2">What it works with</h2>
-    <div class="fit">
-      <div><h3 class="h3">Shops</h3><p>One location, up to about 800 products, ordered by hand once or twice a week: corner shops, delis, bike shops, pharmacies.</p></div>
-      <div><h3 class="h3">Data</h3><p>A CSV export of daily sales from your till. There are no direct till or supplier connections yet.</p></div>
-    </div>
-  </section>
-
-  <section class="section px-page" aria-labelledby="faq-title">
-    <h2 id="faq-title" class="h2">Questions</h2>
-    <dl class="faq">
-      <div><dt>Does it cost anything?</dt><dd>No. Shelfwise is free during the beta. There are no prices yet.</dd></div>
-      <div><dt>Does it connect to my till?</dt><dd>No. It reads the daily sales export your till writes as a CSV file.</dd></div>
-      <div><dt>Does it work for a shop with several locations?</dt><dd>No. It is made for one location with up to about 800 products.</dd></div>
-    </dl>
-  </section>
-
-  <section class="section section-raised px-page" aria-labelledby="end-title">
-    <div class="end">
-      <div>
-        <h2 id="end-title" class="h2">Request access to the beta</h2>
-        <p class="intro">Free, for 40 shops. We read every request and reply by email within 2 working days.</p>
+<section class="section px-page" aria-labelledby="questions">
+  <div class="split">
+    <h2 id="questions" class="h2">Questions</h2>
+    <dl class="qa">
+      <div class="qa-item">
+        <dt>Does it connect to my till directly?</dt>
+        <dd>No. It reads the daily sales export your till already writes, as a CSV file. There are no other integrations yet.</dd>
       </div>
-      <form class="access" action="./api/access" method="post" data-access>
-        <label class="access-label" for="email-end">Email</label>
-        <div class="access-row">
-          <input id="email-end" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" placeholder="you@yourshop.com">
-          <button class="button press" type="submit">Request access</button>
-        </div>
-        <div class="hp" aria-hidden="true"><label for="website-end">Leave this field empty</label><input id="website-end" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-        <p class="access-error" id="email-end-error" hidden></p>
-        <p class="access-done" role="status"></p>
-      </form>
-    </div>
-  </section>
+      <div class="qa-item">
+        <dt>Does it work for a product that is new?</dt>
+        <dd>Not at first. With fewer than 7 days of sales, Shelfwise shows no estimate for that product and says “not enough history”.</dd>
+      </div>
+      <div class="qa-item">
+        <dt>Does it work for a shop with several locations?</dt>
+        <dd>No. It is made for one location with up to about 800 products.</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<section class="section section-raised px-page" aria-labelledby="join">
+  <div class="split">
+    <h2 id="join" class="h2">Request access to the beta</h2>
+    <form class="access" action="./api/access" method="post" data-access>
+      <label class="access-label" for="email-end">Your email</label>
+      <div class="access-row">
+        <input id="email-end" name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" spellcheck="false" placeholder="you@yourshop.com" aria-describedby="email-end-note">
+        <button class="btn press" type="submit">Request access</button>
+      </div>
+      <p class="access-error" id="email-end-error" hidden></p>
+      <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <input type="hidden" name="source" value="end">
+      <p class="access-note" id="email-end-note">Free during the beta, no prices yet. 40 shops. We read every request and reply by email within 2 working days. <a href="./privacy.html">How we use your email</a></p>
+      <p class="access-sent" role="status" hidden></p>
+    </form>
+  </div>
+</section>
 </main>
 
 <footer class="footer px-page">
-  <p class="footer-brand">Shelfwise <span class="muted">· beta</span></p>
-  <ul class="footer-links">
-    <li><a href="#access">Request access</a></li>
-    <li><a href="privacy.html">Privacy</a></li>
-  </ul>
+  <p class="footer-brand"><span class="brand-name">Shelfwise</span> <span class="tag">Beta</span></p>
+  <nav class="footer-links" aria-label="Legal">
+    <a href="./privacy.html">Privacy</a>
+  </nav>
 </footer>
 </div>
 </body>

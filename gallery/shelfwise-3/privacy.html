@@ -1,71 +1,54 @@
 <!doctype html>
-<html lang="en-GB" class="light">
+<html lang="en" class="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'">
-<title>Privacy · Shelfwise</title>
-<meta name="description" content="What Shelfwise does with the email address you give when you request access to the beta.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
 <meta name="robots" content="noindex">
+<title>Privacy · Shelfwise</title>
 <meta name="theme-color" content="#fafaf9">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<link rel="icon" href="./favicon-32.png" type="image/png" sizes="32x32">
 <link rel="stylesheet" href="./site.css">
 <script src="./theme.js"></script>
-<script src="./app.js" defer></script>
+<script src="./site.js" defer></script>
 </head>
 <body>
 <div class="site">
-<header class="header">
-  <div class="header-in px-page">
-    <a class="brand" href="./" aria-label="Shelfwise, home">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect class="brand-box" width="32" height="32" rx="7"/><rect class="brand-shelf" x="6" y="8" width="20" height="2.4" rx="1.2"/><rect class="brand-shelf" x="6" y="15" width="20" height="2.4" rx="1.2"/><rect class="brand-shelf" x="6" y="22" width="20" height="2.4" rx="1.2"/><rect class="brand-flag" x="17" y="10.5" width="2.6" height="11" rx="1.3"/></svg>
-      <span class="brand-name">Shelfwise</span>
-      <span class="tag">Beta</span>
-    </a>
-    <div class="header-end">
-      <button type="button" class="icon-button press" data-theme-toggle aria-label="Switch to dark theme">
-        <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-        <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-      </button>
-      <a class="button press" href="./#access">Request access</a>
-    </div>
+<header class="top px-page">
+  <a class="brand" href="./" aria-label="Shelfwise, home">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="15" width="20" height="2" rx="1"/><rect x="4" y="9" width="10" height="4" rx="1"/><rect x="16.5" y="4" width="2" height="16" rx="1" class="mark-line"/></svg>
+    <span class="brand-name">Shelfwise</span>
+    <span class="stage">Beta</span>
+  </a>
+  <div class="top-right">
+    <button type="button" class="icon-button press" data-theme-toggle aria-label="Switch to dark theme">
+      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    </button>
+    <a class="button press" href="./#request">Request access</a>
   </div>
 </header>
-<main id="main" class="doc px-page">
-  <div class="split">
-    <h1>Privacy</h1>
+<main class="text-page px-page">
+  <h1 class="display">Privacy</h1>
+  <div class="text-cols">
     <div>
-      <p>Draft for the owner's approval. Marked parts are still to be filled in.</p>
-
-      <h2>Who is responsible</h2>
-      <p><span class="placeholder">Company name, postal address, contact email</span></p>
-
+      <p class="draft-note">Draft. The operator's name and address, and the final wording, are to be added and approved before this site goes public.</p>
       <h2>What we collect</h2>
-      <p>When you request access to the beta, we store the email address you enter and the time of the request. We use it only to read your request and reply to it, and, if you join the beta, to set up your account.</p>
-
-      <h2>What we do not do</h2>
-      <ul>
-        <li>This site sets no cookies and uses no tracking or analytics service.</li>
-        <li>If you switch between light and dark, the choice is kept in your browser's local storage on your device. It is never sent to us.</li>
-        <li>We load no fonts, scripts or images from other companies' servers.</li>
-        <li>We do not sell or share your address.</li>
-      </ul>
-
+      <p>When you request access, we store the email address you enter, the time of the request and which form on the page you used. We use it to read your request, reply to it and, if you join, to run the beta with you.</p>
+      <h2>What we do not collect</h2>
+      <p>This site sets no cookies and uses no third-party tracking, fonts or scripts. If you switch the theme, your choice is kept in your browser's local storage and never sent to us.</p>
       <h2>How long we keep it</h2>
-      <p><span class="placeholder">Retention period for requests that are not accepted</span></p>
-
+      <p>Until the beta ends, or until you ask us to delete it, whichever comes first.</p>
       <h2>Your rights</h2>
-      <p>You can ask us at any time what we hold about you, and to correct or delete it. Write to <span class="placeholder">contact email</span>.</p>
+      <p>You can ask to see, correct or delete your data at any time by replying to any email from us.</p>
+      <h2>Who is responsible</h2>
+      <p>To be added: the operator's name, address and contact email.</p>
     </div>
   </div>
 </main>
-<footer class="footer px-page">
-  <p><span class="strong">Shelfwise</span> <span class="tag">Beta</span></p>
-  <ul class="footer-links">
-    <li><a href="./">Home</a></li>
-    <li><a href="./privacy.html">Privacy</a></li>
-  </ul>
+<footer class="foot px-page">
+  <p><span class="strong">Shelfwise</span> <span class="muted">· Beta</span></p>
+  <nav aria-label="Legal"><a href="./privacy.html">Privacy</a></nav>
 </footer>
 </div>
 </body>

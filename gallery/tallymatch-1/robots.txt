@@ -1,7 +1,3 @@
-User-agent: *
-Disallow: /api/
-Disallow: /thanks.html
-
 User-agent: GPTBot
 User-agent: ClaudeBot
 User-agent: anthropic-ai
@@ -16,5 +12,6 @@ User-agent: Omgilibot
 User-agent: ImagesiftBot
 Disallow: /
 
-# Add once the address is known:
-# Sitemap: https://<domain>/sitemap.xml
+User-agent: *
+Disallow: /api/
+Disallow: /sent.html
