@@ -2,7 +2,7 @@
 // Chromium and reports: sideways scroll at any width from 320 to 1440, words missing without script,
 // text hidden or animations still running under reduced motion, text left faded in a capture that does not
 // scroll (a full-page screenshot, a link preview, print), heading levels that skip (an h3 with no h2 above it)
-// or a page without exactly one h1, a cream page or a coloured stripe down one side of a box, font CDN requests, failed requests and console errors. Notes headings whose line breaks differ under text-wrap balance and pretty, at 390 and 1440px,
+// or a page without exactly one h1, a hero row that runs past the first screen at 1280x800 or 1440x900, a cream page or a coloured stripe down one side of a box, font CDN requests, failed requests and console errors. Notes headings whose line breaks differ under text-wrap balance and pretty, at 390 and 1440px,
 // with both versions. Saves a desktop, a full-page and a phone screenshot beside the folder. Exits 1 when it
 // finds a fault.
 //
@@ -169,6 +169,28 @@ const HEADING_ORDER = () => {
   return { h1: hs.filter((h) => h.tagName === "H1").length, skips };
 };
 
+// The hero row: the smallest box that holds both the h1 and the hero's control (the first range input or
+// slider), else the h1's block under body or main. Returns where it ends on the page against the window height,
+// and its tallest child column, so a fault can say which side runs on.
+const HERO_FIT = () => {
+  const h1 = document.querySelector("h1");
+  if (!h1) return null;
+  const control = document.querySelector("input[type='range'], [role='slider']");
+  let box = h1;
+  if (control) while (box && !box.contains(control)) box = box.parentElement;
+  else while (box.parentElement && !/^(BODY|MAIN)$/.test(box.parentElement.tagName)) box = box.parentElement;
+  if (!box || box === document.body || box === document.documentElement) return null;
+  const name = (el) => `${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}${el.classList.length ? "." + [...el.classList].join(".") : ""}`;
+  // A grid or flex row stretches its columns to the same height, so compare where each column's content ends.
+  const end = (el) => Math.max(el.getBoundingClientRect().top, ...[...el.children].map((c) => c.getBoundingClientRect().bottom));
+  let tallest = null;
+  for (let row = box; row && !tallest; row = row.children.length === 1 ? row.children[0] : null) {
+    const cols = [...row.children].filter((c) => c.getBoundingClientRect().height > 0);
+    if (cols.length > 1) tallest = cols.reduce((a, b) => (end(b) > end(a) ? b : a));
+  }
+  return { box: name(box), bottom: Math.round(box.getBoundingClientRect().bottom + scrollY), height: innerHeight, tallest: tallest ? name(tallest) : null };
+};
+
 // Every visible h1 to h3 with its lines as rendered: words grouped by the line box they sit on.
 const HEADING_LINES = () => {
   const out = [];
@@ -263,6 +285,12 @@ const outline = await page.evaluate(HEADING_ORDER);
 if (outline.h1 !== 1) faults.push(`the page has ${outline.h1} h1 headings; it needs exactly one`);
 if (outline.skips.length) faults.push(`heading levels skip ${outline.skips.length} times, so screen-reader heading navigation loses the outline: ${outline.skips.slice(0, 3).join("; ")}. Use the next level down and style it with a class`);
 const words = ((await page.evaluate(() => document.body.innerText)).match(/\S+/g) || []).length;
+for (const [w, h] of [[1440, 900], [1280, 800]]) {
+  await page.setViewportSize({ width: w, height: h });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const fit = await page.evaluate(HERO_FIT);
+  if (fit && fit.bottom > fit.height) faults.push(`at ${w}x${h} the hero row (${fit.box}) ends at ${fit.bottom}px, ${fit.bottom - fit.height}px below the first screen${fit.tallest ? `; the tallest part is ${fit.tallest}` : ""}. Show the rows that matter at the current setting and one line for the rest, so the headline, the control and its result fit together`);
+}
 const wide = [];
 for (let w = 320; w <= 1440; w += 2) {
   await page.setViewportSize({ width: w, height: 900 });

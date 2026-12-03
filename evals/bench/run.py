@@ -1,7 +1,8 @@
 """Run one eval case with and without a skill in clean, identical folders.
 
 Each run gets a fresh work folder with the case files. The with-skill arm also gets the skill
-(without its evals/ folder, so no answer key is visible) in .claude/skills/<name>. Both arms run
+(without its evals/ folder, so no answer key is visible, and without gallery/ and docs/, which hold
+pages built from these same briefs) in .claude/skills/<name>. Both arms run
 `claude -p` with project settings only, no CLAUDE.md, no MCP servers and the same tools.
 
 --fresh runs Claude Code as a new user has it instead: a config folder that holds nothing but a
@@ -96,7 +97,7 @@ def one_run(skill_dir: Path, case_dir: Path, arm: str, n: int, out: Path, model:
         subprocess.run([BASH, str(scaffold)], cwd=work, check=True, creationflags=NO_WINDOW)
     if arm_skill:
         shutil.copytree(arm_skill, work / ".claude" / "skills" / arm_skill.name,
-                        ignore=shutil.ignore_patterns(".git", "evals", "__pycache__"))
+                        ignore=shutil.ignore_patterns(".git", "evals", "gallery", "docs", "__pycache__"))
     env = dict(os.environ, CLAUDE_CODE_DISABLE_CLAUDE_MDS="1", CLAUDE_CODE_DISABLE_AUTO_MEMORY="1",
                CLAUDE_CODE_DISABLE_BACKGROUND_TASKS="1")  # -p never wakes on a background job
     tmp =run_dir / "tmp"  # own temp folder, so parallel runs never share a browser session
