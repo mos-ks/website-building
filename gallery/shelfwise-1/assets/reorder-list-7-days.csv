@@ -1,0 +1,9 @@
+supplier,product,stock_today,runs_out_in_days,status
+Hart Bakery,Sourdough loaf,18,2-3,Out
+Northgate Wholesale,Hummus 200g,12,3-7,Out
+Northgate Wholesale,Oat milk 1L,24,7-10,May be out
+Ashby Farm,Butter 250g,16,6-8,May be out
+Ashby Farm,Free-range eggs 6,30,7-9,May be out
+Ashby Farm,Aged cheddar 200g,14,7-13,May be out
+Lantern Roasters,Espresso beans 250g,9,5-10,May be out
+Coastline Fish,Smoked salmon 100g,8,3-10,May be out

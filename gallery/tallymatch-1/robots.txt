@@ -15,3 +15,6 @@ User-agent: Diffbot
 User-agent: Omgilibot
 User-agent: ImagesiftBot
 Disallow: /
+
+# Add once the address is known:
+# Sitemap: https://<domain>/sitemap.xml

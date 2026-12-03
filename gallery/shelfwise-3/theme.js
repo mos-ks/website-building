@@ -1,4 +1,4 @@
-// Runs before first paint, so the page never flashes the other theme. A file rather than an inline
+// Before first paint, so the page never flashes the other theme. A file rather than an inline
 // script: the Content-Security-Policy allows scripts from this site only.
 ;(function () {
   var pref = 'system'
@@ -12,5 +12,5 @@
   root.classList.toggle('dark', dark)
   root.classList.toggle('motion', !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   var meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.setAttribute('content', dark ? '#151412' : '#f8f7f3')
+  if (meta) meta.setAttribute('content', dark ? '#141415' : '#fafaf9')
 })()

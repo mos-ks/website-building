@@ -1,6 +1,5 @@
 User-agent: *
 Disallow: /api/
-Disallow: /thanks.html
 
 User-agent: GPTBot
 User-agent: ClaudeBot
@@ -15,5 +14,3 @@ User-agent: Diffbot
 User-agent: Omgilibot
 User-agent: ImagesiftBot
 Disallow: /
-
-Sitemap: https://tallymatch.com/sitemap.xml

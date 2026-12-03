@@ -1,16 +1,3 @@
 User-agent: *
+Allow: /
 Disallow: /api/
-
-User-agent: GPTBot
-User-agent: ClaudeBot
-User-agent: anthropic-ai
-User-agent: CCBot
-User-agent: Google-Extended
-User-agent: Applebot-Extended
-User-agent: Bytespider
-User-agent: meta-externalagent
-User-agent: cohere-training-data-crawler
-User-agent: Diffbot
-User-agent: Omgilibot
-User-agent: ImagesiftBot
-Disallow: /

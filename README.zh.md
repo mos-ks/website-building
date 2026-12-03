@@ -38,22 +38,24 @@ git clone https://github.com/mos-ks/website-building ~/.claude/skills/website-bu
 每次运行都是默认设置的全新 Claude Code 安装（Claude Opus 5.5）：配置文件夹里只有登录信息，没有 CLAUDE.md，没有其他 skill，没有 MCP 服务器，各组使用相同的提示词和工具。共两个任务，每个任务是一份简短需求加一个页面应当使用的虚构数据文件，并注明“不要等待提问”：
 
 - **库存预测：**一个面向小型店铺的补货预测应用的落地页。该 skill 是在这个任务上调优的。
-- **发票核对（留出集）：**一个把餐厅发票与送货单进行核对的应用的落地页。它是在 skill 定稿之后写的，从未用来修改 skill。
+- **发票核对（调优后编写）：**一个把餐厅发票与送货单进行核对的应用的落地页。它是在 skill 定稿之后写的，在下文的重跑之前从未用来修改 skill。
 
 四组，每组运行 3 次：本 skill、无 skill、Anthropic 的 `frontend-design` 和 `ui-ux-pro-max`。
 
-| | 通过的检查 | 盲评排名，库存预测 | 盲评排名，发票核对（留出集） | 加载字体 CDN | 手机上横向滚动 | 无脚本时可见的文本 |
+| | 通过的检查 | 盲评排名，库存预测 | 盲评排名，发票核对（调优后编写） | 加载字体 CDN | 手机上横向滚动 | 无脚本时可见的文本 |
 |---|---|---|---|---|---|---|
-| **website-building** | **100%** (48/48) | 2.0 | **1.1** (9 次中第一名 8 次) | 6 次运行中 0 次 | 6 次运行中 0 次 | 99 到 100% |
-| `ui-ux-pro-max` | 73% (35/48) | **1.8** (9 次中第一名 5 次) | 2.3 | 6 次运行中 1 次 | 6 次运行中 3 次 | 55 到 73% |
-| `frontend-design` | 69% (33/48) | 3.3 | 2.9 | 6 次运行中 6 次 | 6 次运行中 2 次 | 55 到 95% |
-| 无 skill | 71% (34/48) | 2.9 | 3.7 | 6 次运行中 0 次 | 6 次运行中 1 次 | 63 到 73% |
+| **website-building** | **100%** (48/48) | **1.3** (9 次中第一名 6 次) | 1.8 (9 次中第一名 4 次) | 6 次运行中 0 次 | 6 次运行中 0 次 | 98 到 100% |
+| `ui-ux-pro-max` | 73% (35/48) | 1.9 | **1.7** (9 次中第一名 4 次) | 6 次运行中 1 次 | 6 次运行中 3 次 | 55 到 73% |
+| `frontend-design` | 69% (33/48) | 3.7 | 2.8 | 6 次运行中 6 次 | 6 次运行中 2 次 | 55 到 95% |
+| 无 skill | 71% (34/48) | 3.1 | 3.8 | 6 次运行中 0 次 | 6 次运行中 1 次 | 63 到 73% |
 
 **如何解读。**每个任务的 8 项检查来自该 skill 自身的规则（主视觉是产品的输出、访客可以操作它、页面在没有脚本时也能工作、不使用字体 CDN、用词平实、不编造声明、注册之后会发生什么），所以在这些检查上得分高是预期之中的。盲评排名更公平：对每次运行，一名评审以随机字母作为标识，同时查看四个页面的桌面端和手机端截图及文本，并以产品所有者选择发布哪一个的角度进行排名。每次运行评审 3 次，每次重新打乱字母，因为单次评审噪声较大；表中是四组中的平均名次（1 为最好）。最后三列是在浏览器中测量的，不是评审给出的。
 
-**其他方案接近的地方。**在库存预测需求上，`ui-ux-pro-max` 获得第一名的次数更多。没有 skill 时，Opus 会写出一个干净的页面，里面放的是产品输出的固定摘要；几乎每次运行都缺少的，是访客可以拖动的主视觉，以及无脚本时也能显示的文本。每个 `frontend-design` 页面都加载了 Google Fonts，这会把每位访客的地址发送给 Google。
+**其他方案接近的地方。**在发票需求上，`ui-ux-pro-max` 的平均名次略好（1.7 对 1.8，两者都是 9 次中第一名 4 次）。没有 skill 时，Opus 会写出一个干净的页面，里面放的是产品输出的固定摘要；几乎每次运行都缺少的，是访客可以拖动的主视觉，以及无脚本时也能显示的文本。每个 `frontend-design` 页面都加载了 Google Fonts，这会把每位访客的地址发送给 Google。
 
-**成本。**使用该 skill 时，一次运行消耗的 token 是普通运行的 4 到 8 倍（每个任务取中位数），耗时 10 到 22 分钟，而普通运行是 4 到 12 分钟，因为它要构建交互式主视觉，然后在浏览器中检查。
+**成本。**使用该 skill 时，一次运行消耗的 token 是普通运行的 5 到 9 倍（每个任务取中位数），耗时 12 到 22 分钟，而普通运行是 4 到 12 分钟，因为它要构建交互式主视觉，然后在浏览器中检查。
+
+**重跑，2026 年 12 月 3 日。**对画廊页面的设计检查发现了跳级的标题、米色页面背景和卡片单侧的色条。skill 增加了针对这三点的规则，`kit/check-page.mjs` 也会标出它们；只重跑了本 skill 这一组，其他组未改动的页面与新页面一起重新排名。出现这些问题的页面中有两个来自发票需求，因此它不再是严格的留出集。那一周运行的三个 skill 版本中，平均名次在库存预测上介于 1.2 到 2.0，在发票核对上介于 1.1 到 1.8：每个需求只有 3 次运行和 3 次评审，相差不到半个名次请视为噪声。
 
 你可以自己重跑：[`evals/`](evals/) 包含两个任务及其需求文档、数据文件和检查；[`evals/bench/`](evals/bench/) 包含运行器、盲评打分器、浏览器测量和排名脚本。它们会调用 `claude -p`，因此会消耗你的订阅额度或 API key。`--fresh` 会按上述方式运行全新安装：用 `CLAUDE_CONFIG_DIR=~/.claude-fresh claude` 登录一次，然后把该文件夹作为 `BENCH_CONFIG_DIR` 传入。
 
@@ -68,9 +70,9 @@ python evals/bench/rank.py . bench-runs/landing-from-brief && python evals/bench
 
 [示例库](https://mos-ks.github.io/website-building/gallery/)收录了该 skill 在基准测试中生成的全部六个页面，在线展示，未经修改，每份需求三个。可以在任意一个页面上拖动主视觉。
 
-| Shelfwise（库存预测） | Tallymatch（发票核对，留出集） |
+| Shelfwise（库存预测） | Tallymatch（发票核对，调优后编写） |
 |---|---|
-| [![Shelfwise，第 2 次运行](docs/gallery/shelfwise-2.jpg)](https://mos-ks.github.io/website-building/gallery/shelfwise-2/) | [![Tallymatch，第 3 次运行](docs/gallery/tallymatch-3.jpg)](https://mos-ks.github.io/website-building/gallery/tallymatch-3/) |
+| [![Shelfwise，第 3 次运行](docs/gallery/shelfwise-3.jpg)](https://mos-ks.github.io/website-building/gallery/shelfwise-3/) | [![Tallymatch，第 2 次运行](docs/gallery/tallymatch-2.jpg)](https://mos-ks.github.io/website-building/gallery/tallymatch-2/) |
 
 ## 仓库内容
 

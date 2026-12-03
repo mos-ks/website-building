@@ -38,22 +38,24 @@ On Windows PowerShell the clone target is `$HOME\.claude\skills\website-building
 Every run was a fresh Claude Code install with default settings (Claude Opus 5.5): a config folder holding nothing but a login, no CLAUDE.md, no other skills, no MCP servers, the same prompt and tools on every side. Two tasks, each a short brief plus a made-up data file the page should use, with "don't wait on questions":
 
 - **Stock forecast:** a landing page for a reorder forecast app for small shops. The skill was tuned on this one.
-- **Invoice checker, held out:** a landing page for an app that checks restaurant invoices against delivery notes. Written after the skill was fixed and never used to change it.
+- **Invoice checker, written after tuning:** a landing page for an app that checks restaurant invoices against delivery notes. Written after the skill was fixed and not used to change it until the rerun below.
 
 Four sides, 3 runs each: this skill, no skill, Anthropic's `frontend-design` and `ui-ux-pro-max`.
 
-| | Checks passed | Blind ranking, stock forecast | Blind ranking, invoice checker (held out) | Loads a font CDN | Sideways scroll on a phone | Text visible without script |
+| | Checks passed | Blind ranking, stock forecast | Blind ranking, invoice checker (written after tuning) | Loads a font CDN | Sideways scroll on a phone | Text visible without script |
 |---|---|---|---|---|---|---|
-| **website-building** | **100%** (48/48) | 2.0 | **1.1** (first 8 of 9) | 0 of 6 runs | 0 of 6 runs | 99 to 100% |
-| `ui-ux-pro-max` | 73% (35/48) | **1.8** (first 5 of 9) | 2.3 | 1 of 6 runs | 3 of 6 runs | 55 to 73% |
-| `frontend-design` | 69% (33/48) | 3.3 | 2.9 | 6 of 6 runs | 2 of 6 runs | 55 to 95% |
-| No skill | 71% (34/48) | 2.9 | 3.7 | 0 of 6 runs | 1 of 6 runs | 63 to 73% |
+| **website-building** | **100%** (48/48) | **1.3** (first 6 of 9) | 1.8 (first 4 of 9) | 0 of 6 runs | 0 of 6 runs | 98 to 100% |
+| `ui-ux-pro-max` | 73% (35/48) | 1.9 | **1.7** (first 4 of 9) | 1 of 6 runs | 3 of 6 runs | 55 to 73% |
+| `frontend-design` | 69% (33/48) | 3.7 | 2.8 | 6 of 6 runs | 2 of 6 runs | 55 to 95% |
+| No skill | 71% (34/48) | 3.1 | 3.8 | 0 of 6 runs | 1 of 6 runs | 63 to 73% |
 
 **How to read it.** The 8 checks per task come from this skill's own rules (the hero is the product's output, the visitor can move it, the page works without script, no font CDN, plain words, no invented claims, what happens after sign-up), so a high score there is expected. The blind ranking is the fairer test: for each run one judge saw all four pages as desktop and phone screenshots and as text, under random letters, and ranked them as the product's owner choosing one to publish. Each run was judged 3 times with the letters shuffled again, since one pass alone is noisy; the table shows the average place out of 4 (1 is best). The last three columns are measured in a browser, not judged.
 
-**Where others are close.** On the stock forecast brief `ui-ux-pro-max` ranked first more often. Without a skill, Opus writes a clean page with a fixed summary of the product's output; what it skips, in almost every run, is a hero the visitor can move and text that shows without script. Every `frontend-design` page loaded Google Fonts, which sends each visitor's address to Google.
+**Where others are close.** On the invoice brief `ui-ux-pro-max` placed a little better on average (1.7 against 1.8, first 4 of 9 times each). Without a skill, Opus writes a clean page with a fixed summary of the product's output; what it skips, in almost every run, is a hero the visitor can move and text that shows without script. Every `frontend-design` page loaded Google Fonts, which sends each visitor's address to Google.
 
-**Cost.** With this skill a run used 4 to 8 times the tokens of a plain run (median per task) and took 10 to 22 minutes against 4 to 12, because it builds the interactive hero and then checks it in a browser.
+**Cost.** With this skill a run used 5 to 9 times the tokens of a plain run (median per task) and took 12 to 22 minutes against 4 to 12, because it builds the interactive hero and then checks it in a browser.
+
+**Rerun, 3 December 2026.** A design check of the gallery pages found skipped heading levels, cream page backgrounds and coloured stripes down one side of cards. The skill got rules against all three and `kit/check-page.mjs` now flags them; only this skill's side was run again, and the other sides' pages, unchanged, were ranked again against the new ones. Two of the pages that showed these came from the invoice brief, so it is no longer strictly held out. Across the three versions of the skill run that week, its average place ranged from 1.2 to 2.0 on the stock forecast and from 1.1 to 1.8 on the invoice checker: with 3 runs and 3 judgings per brief, read a difference under about half a place as noise.
 
 Rerun it yourself: [`evals/`](evals/) holds the two tasks, their briefs, data files and checks; [`evals/bench/`](evals/bench/) holds the runner, the blind grader, the browser measurements and the ranking. They call `claude -p`, so they bill your plan or API key. `--fresh` runs a clean install as above: log in once with `CLAUDE_CONFIG_DIR=~/.claude-fresh claude` and pass that folder as `BENCH_CONFIG_DIR`.
 
@@ -68,9 +70,9 @@ python evals/bench/rank.py . bench-runs/landing-from-brief && python evals/bench
 
 The [gallery](https://mos-ks.github.io/website-building/gallery/) has all six pages the skill built in the benchmark, live and unedited, three per brief. Drag the hero on any of them.
 
-| Shelfwise (stock forecast) | Tallymatch (invoice checker, held out) |
+| Shelfwise (stock forecast) | Tallymatch (invoice checker, written after tuning) |
 |---|---|
-| [![Shelfwise, run 2](docs/gallery/shelfwise-2.jpg)](https://mos-ks.github.io/website-building/gallery/shelfwise-2/) | [![Tallymatch, run 3](docs/gallery/tallymatch-3.jpg)](https://mos-ks.github.io/website-building/gallery/tallymatch-3/) |
+| [![Shelfwise, run 3](docs/gallery/shelfwise-3.jpg)](https://mos-ks.github.io/website-building/gallery/shelfwise-3/) | [![Tallymatch, run 2](docs/gallery/tallymatch-2.jpg)](https://mos-ks.github.io/website-building/gallery/tallymatch-2/) |
 
 ## What is inside
 

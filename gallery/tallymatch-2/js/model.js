@@ -1,177 +1,157 @@
-// The hero's model: one real week of a bistro in early access (data/week.csv), checked the way
-// Tallymatch checks it. Every figure the hero shows comes from check(tolerance) below.
-// tools/check-hero.mjs fails when WEEK differs from data/week.csv or the page's HTML from render().
+// The hero's model: one real, anonymised week of invoice lines from a bistro in early access
+// (data/week.csv, copied here verbatim because the site has no build step), judged the way
+// Tallymatch judges them. Money is counted in integers (tenths of a cent) so no total drifts.
+//
+// A line is judged against the signed delivery note and the agreed price:
+//   expected = delivered quantity x agreed price, invoiced = invoiced quantity x invoiced price.
+//   excess = invoiced - expected. The line is flagged when excess / expected is above the
+//   tolerance; at or below it counts as rounding or weight. A second line for the same item on the
+//   same invoice with nothing delivered is a line charged twice and is always flagged.
+//   A line without an agreed price is not judged ("no agreed price").
 
-// supplier, item, unit, delivered, invoiced, agreed price (null: none on file), invoiced price, invoice
-export const WEEK = [
-  ['Riverside Produce', 'Shallots', 'kg', '10', '10', '3.20', '3.20', 'RP-4471'],
-  ['Riverside Produce', 'Lemons', 'each', '40', '48', '0.35', '0.35', 'RP-4471'],
-  ['Riverside Produce', 'Flat parsley', 'bunch', '12', '12', '0.90', '0.95', 'RP-4471'],
-  ['Riverside Produce', 'Heritage tomatoes', 'kg', '6', '6', null, '6.80', 'RP-4471'],
-  ['Hollin Dairy', 'Double cream 1L', 'litre', '8', '8', '4.10', '4.10', 'HD-0912'],
-  ['Hollin Dairy', 'Unsalted butter', 'kg', '5', '5', '9.40', '9.58', 'HD-0912'],
-  ['Hollin Dairy', 'Eggs tray of 30', 'tray', '4', '4', '8.20', '8.20', 'HD-0912'],
-  ['Hollin Dairy', 'Eggs tray of 30', 'tray', '0', '4', '8.20', '8.20', 'HD-0912'],
-  ['Baxter Meats', 'Chicken thighs', 'kg', '12', '12.6', '7.90', '7.90', 'BM-2203'],
-  ['Baxter Meats', 'Beef shin', 'kg', '8', '8', '11.50', '12.40', 'BM-2203'],
-  ['Baxter Meats', 'Pork belly', 'kg', '6', '6.1', '9.80', '9.80', 'BM-2203'],
-  ['Coastline Fish', 'Hake fillet', 'kg', '4', '4', '18.50', '18.50', 'CF-1180'],
-  ['Coastline Fish', 'Mussels', 'kg', '10', '10', '4.60', '5.20', 'CF-1180'],
-  ['Northgate Wholesale', 'Olive oil 5L', 'tin', '2', '2', '38.00', '38.00', 'NW-7731'],
-  ['Northgate Wholesale', 'Flour T55 25kg', 'sack', '3', '3', '21.00', '21.50', 'NW-7731'],
-]
+const CSV = `supplier,item,unit,delivered_qty,invoiced_qty,agreed_price_eur,invoiced_price_eur,invoice_no
+Riverside Produce,Shallots,kg,10,10,3.20,3.20,RP-4471
+Riverside Produce,Lemons,each,40,48,0.35,0.35,RP-4471
+Riverside Produce,Flat parsley,bunch,12,12,0.90,0.95,RP-4471
+Riverside Produce,Heritage tomatoes,kg,6,6,,6.80,RP-4471
+Hollin Dairy,Double cream 1L,litre,8,8,4.10,4.10,HD-0912
+Hollin Dairy,Unsalted butter,kg,5,5,9.40,9.58,HD-0912
+Hollin Dairy,Eggs tray of 30,tray,4,4,8.20,8.20,HD-0912
+Hollin Dairy,Eggs tray of 30,tray,0,4,8.20,8.20,HD-0912
+Baxter Meats,Chicken thighs,kg,12,12.6,7.90,7.90,BM-2203
+Baxter Meats,Beef shin,kg,8,8,11.50,12.40,BM-2203
+Baxter Meats,Pork belly,kg,6,6.1,9.80,9.80,BM-2203
+Coastline Fish,Hake fillet,kg,4,4,18.50,18.50,CF-1180
+Coastline Fish,Mussels,kg,10,10,4.60,5.20,CF-1180
+Northgate Wholesale,Olive oil 5L,tin,2,2,38.00,38.00,NW-7731
+Northgate Wholesale,Flour T55 25kg,sack,3,3,21.00,21.50,NW-7731`
 
-/** The control: tolerance in percent, 0 to 5 in steps of 0.1. The page rests at REST. */
-export const MIN = 0
-export const MAX = 5
-export const STEP = 0.1
-export const REST = 2
+/** The slider: tolerance in percent. It rests at 2%, where weight noise drops out and every real overcharge stays. */
+export const TOLERANCE = { min: 0, max: 5, step: 0.5, rest: 2 }
 
-// Quantities in tenths and prices in cents, so every comparison is exact.
+const cents = (s) => (s === '' ? null : Math.round(Number(s) * 100))
 const tenths = (s) => Math.round(Number(s) * 10)
-const cents = (s) => (s == null ? null : Math.round(Number(s) * 100))
 
-const LINES = WEEK.map(([supplier, item, unit, del, inv, agreed, price, invoice], i) => ({
-  i,
-  supplier,
-  item,
-  unit,
-  invoice,
-  del: tenths(del),
-  inv: tenths(inv),
-  agreed: cents(agreed),
-  price: cents(price),
+export const LINES = (() => {
+  const [, ...rows] = CSV.trim().split('\n')
+  const seen = new Set()
+  return rows.map((row, index) => {
+    const [supplier, item, unit, del, inv, agreed, price, invoice] = row.split(',')
+    const line = {
+      index, supplier, item, unit, invoice,
+      delivered: Number(del), invoiced: Number(inv),
+      agreedCents: cents(agreed), priceCents: cents(price),
+    }
+    const key = invoice + '|' + item
+    const repeat = seen.has(key)
+    seen.add(key)
+    if (line.agreedCents === null) return { ...line, kind: 'noprice', excess: 0, expected: 0 }
+    // Tenths of a cent: quantity in tenths x price in cents.
+    const expected = tenths(del) * line.agreedCents
+    const billed = tenths(inv) * line.priceCents
+    const excess = billed - expected
+    let kind = 'match'
+    if (repeat && line.delivered === 0) kind = 'twice'
+    else if (excess > 0) kind = line.invoiced > line.delivered ? 'short' : 'price'
+    return { ...line, kind, excess, expected }
+  })
+})()
+
+export const SUPPLIERS = [...new Set(LINES.map((l) => l.supplier))].map((name) => ({
+  name,
+  invoice: LINES.find((l) => l.supplier === name).invoice,
 }))
 
-// A line charged twice: an earlier line on the same invoice bills the same item, quantity and price.
-for (const l of LINES) {
-  l.twice = LINES.some((e) => e.i < l.i && e.invoice === l.invoice && e.item === l.item && e.inv === l.inv && e.price === l.price)
+/** Lines the hero lists: every line that differs, and the one without an agreed price. */
+export const SHOWN = LINES.filter((l) => l.kind !== 'match')
+export const MATCHED = LINES.filter((l) => l.kind === 'match').length
+
+/** Is the line flagged at tolerance t (percent)? At or below the tolerance is not flagged. */
+export function flagged(line, t) {
+  if (line.kind === 'twice') return true
+  if (line.kind === 'match' || line.kind === 'noprice') return false
+  // excess / expected > t / 100, in integers: t in tenths of a percent.
+  return line.excess * 1000 > Math.round(t * 10) * line.expected
 }
 
-/**
- * Every line at one tolerance (t10 = tolerance x 10, an integer 0 to 50).
- * status: 'ok' | 'within' (off, but at or below the tolerance) | 'short' | 'price' | 'twice' | 'noprice'
- * over: euro cents the restaurant would pay too much on this line if it is flagged.
- * pct: how far off the line is, in percent (one decimal), for 'short', 'price' and 'within'.
- */
-function judge(l, t10) {
-  if (l.twice) return { status: 'twice', over: Math.round((l.inv * l.price) / 10) }
-  if (l.agreed == null) return { status: 'noprice', over: 0 }
-  const checks = []
-  if (l.inv > l.del) {
-    // Off by more than the tolerance: (inv - del) / del > t, kept in integers.
-    const flagged = l.del === 0 || (l.inv - l.del) * 1000 > t10 * l.del
-    checks.push({ kind: 'short', flagged, pct: l.del ? ((l.inv - l.del) * 100) / l.del : Infinity, over: Math.round(((l.inv - l.del) * l.price) / 10) })
-  }
-  if (l.price > l.agreed) {
-    const flagged = (l.price - l.agreed) * 1000 > t10 * l.agreed
-    checks.push({ kind: 'price', flagged, pct: ((l.price - l.agreed) * 100) / l.agreed, over: Math.round((l.inv * (l.price - l.agreed)) / 10) })
-  }
-  if (!checks.length) return { status: 'ok', over: 0 }
-  const hit = checks.filter((c) => c.flagged)
-  if (!hit.length) return { status: 'within', over: 0, pct: Math.max(...checks.map((c) => c.pct)), off: checks.reduce((s, c) => s + c.over, 0) }
-  hit.sort((a, b) => b.over - a.over)
-  return { status: hit[0].kind, over: hit.reduce((s, c) => s + c.over, 0), pct: hit[0].pct }
+/** Deviation in percent, for display; null for a line charged twice or not judged. */
+export function deviation(line) {
+  if (line.kind === 'twice' || line.kind === 'noprice' || !line.expected) return null
+  return (line.excess / line.expected) * 100
 }
 
-export function check(tolerance) {
-  const t10 = Math.round(Math.min(MAX, Math.max(MIN, tolerance)) * 10)
-  const groups = []
-  for (const l of LINES) {
-    let g = groups.find((x) => x.supplier === l.supplier)
-    if (!g) groups.push((g = { supplier: l.supplier, invoice: l.invoice, lines: [], over: 0, flagged: 0 }))
-    const v = { ...l, ...judge(l, t10) }
-    g.lines.push(v)
-    if (v.over) {
-      g.over += v.over
-      g.flagged += 1
-    }
-  }
-  const flagged = groups.reduce((s, g) => s + g.flagged, 0)
-  const over = groups.reduce((s, g) => s + g.over, 0)
-  const emails = groups.filter((g) => g.flagged).length
-  const noprice = LINES.filter((l) => l.agreed == null && !l.twice).length
-  return { t10, groups, flagged, over, emails, noprice, lines: LINES.length }
-}
+/** The euros a line adds to the claim (tenths of a cent to euros). */
+export const euros = (tenthsOfCent) => tenthsOfCent / 1000
 
-// ---- Words. English, euros. ----
-
-export const euro = (c) => '€' + (c / 100).toFixed(2)
-const qty = (t) => (t % 10 ? (t / 10).toFixed(1) : String(t / 10))
-// A quantity with its unit: "4 trays", "12 bunches", "12.6 kg", "48 each".
-const amount = (t, unit) => {
-  const n = qty(t)
-  if (unit === 'kg' || unit === 'each' || t === 10) return `${n} ${unit}`
-  return `${n} ${unit === 'bunch' ? 'bunches' : unit + 's'}`
-}
-const pct = (p) => '+' + (Math.round(p * 10) / 10).toFixed(1) + '%'
-export const tol = (t10) => (t10 / 10).toFixed(1) + '%'
-
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
-
-const VERDICT = {
-  ok: 'Matches',
-  within: 'Within tolerance',
-  short: 'Short delivery',
-  price: 'Above agreed price',
-  twice: 'Charged twice',
-  noprice: 'No agreed price',
-}
-
-function detail(v) {
-  const per = `a ${v.unit === 'each' ? 'piece' : v.unit}`
-  switch (v.status) {
-    case 'twice':
-      return `Second line for ${amount(v.inv, v.unit)} on the same invoice, nothing more delivered`
-    case 'noprice':
-      return `Invoiced ${euro(v.price)} ${per}. Not judged until a price is on file`
-    case 'short':
-      return `Invoiced ${amount(v.inv, v.unit)}, delivered ${amount(v.del, v.unit)} (${pct(v.pct)})`
-    case 'price':
-      return `<s class="struck">${euro(v.price)}</s> ${per}, agreed ${euro(v.agreed)} (${pct(v.pct)})`
-    case 'within':
-      return v.inv > v.del
-        ? `Invoiced ${amount(v.inv, v.unit)}, delivered ${amount(v.del, v.unit)} (${pct(v.pct)})`
-        : `${euro(v.price)} ${per}, agreed ${euro(v.agreed)} (${pct(v.pct)})`
-    default:
-      return `${amount(v.inv, v.unit)} at ${euro(v.price)} ${per}, as delivered and agreed`
+/** Everything the hero shows for one tolerance. */
+export function stateAt(t) {
+  const lines = SHOWN.map((l) => ({ line: l, flagged: flagged(l, t) }))
+  const suppliers = SUPPLIERS.map((s) => {
+    const own = lines.filter((x) => x.line.supplier === s.name && x.flagged)
+    return { ...s, count: own.length, total: own.reduce((sum, x) => sum + x.line.excess, 0) }
+  })
+  const hit = lines.filter((x) => x.flagged)
+  return {
+    t,
+    lines,
+    suppliers,
+    count: hit.length,
+    total: hit.reduce((sum, x) => sum + x.line.excess, 0),
+    claimed: suppliers.filter((s) => s.count > 0).length,
   }
 }
 
-/** The figures above the list. */
-export function renderTotals(r) {
-  return (
-    `<div class="total"><span class="total-n">${r.flagged}</span> <span class="total-u">of ${r.lines} lines flagged</span></div>` +
-    `<div class="total"><span class="total-n total-over">${euro(r.over)}</span> <span class="total-u">to claim back</span></div>` +
-    `<div class="total"><span class="total-n">${r.emails}</span> <span class="total-u">claim email${r.emails === 1 ? '' : 's'} drafted</span></div>`
-  )
+// Words and number formats, shared by the server-side markup (tools/render-hero.mjs) and the browser.
+const money = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' })
+const qty = new Intl.NumberFormat('en-IE', { maximumFractionDigits: 1 })
+const pct1 = new Intl.NumberFormat('en-IE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const pctT = new Intl.NumberFormat('en-IE', { maximumFractionDigits: 1 })
+
+export const fmt = {
+  money: (tenthsOfCent) => money.format(euros(tenthsOfCent)),
+  priceCents: (c) => money.format(c / 100),
+  tol: (t) => pctT.format(t) + '%',
+  dev: (d) => pct1.format(d) + '% over',
 }
 
-/** One block per supplier: the claim email's subject line, then its invoice lines. */
-export function renderGroups(r) {
-  return r.groups
-    .map((g) => {
-      const head = g.flagged
-        ? `<span class="claim">Claim email: ${g.flagged} line${g.flagged === 1 ? '' : 's'}, ${euro(g.over)}</span>`
-        : `<span class="claim claim-none">No claim</span>`
-      const rows = g.lines
-        .map((v) => {
-          const sum = v.over ? euro(v.over) : v.status === 'within' ? `${euro(v.off)} not flagged` : ''
-          return (
-            `<li class="line is-${v.status}">` +
-            `<span class="line-item">${esc(v.item)}</span>` +
-            `<span class="line-verdict">${VERDICT[v.status]}</span>` +
-            `<span class="line-detail">${detail(v)}</span>` +
-            `<span class="line-amount">${sum}</span>` +
-            `</li>`
-          )
-        })
-        .join('')
-      return (
-        `<section class="supplier${g.flagged ? ' has-claim' : ''}" aria-label="${esc(g.supplier)}">` +
-        `<h3 class="supplier-head"><span class="supplier-name">${esc(g.supplier)} <span class="mono">${esc(g.invoice)}</span></span>${head}</h3>` +
-        `<ul class="lines">${rows}</ul></section>`
-      )
-    })
-    .join('')
+const UNIT = { kg: 'kg', each: '', bunch: 'bunch', litre: 'litre', tray: 'tray', tin: 'tin', sack: 'sack' }
+const amount = (n, unit) => (unit === 'kg' ? `${qty.format(n)} kg` : qty.format(n))
+
+/** Why a line is listed, in the words of the claim. */
+export function reason(line) {
+  if (line.kind === 'noprice') return 'No agreed price on file'
+  if (line.kind === 'twice') return `Charged twice, ${line.delivered} delivered`
+  if (line.kind === 'short') return `${amount(line.invoiced, line.unit)} invoiced, ${amount(line.delivered, line.unit)} delivered`
+  const per = UNIT[line.unit] ? ` a ${UNIT[line.unit]}` : ' each'
+  return `${fmt.priceCents(line.priceCents)}${per}, agreed ${fmt.priceCents(line.agreedCents)}`
 }
+
+/** The verdict at the right of a line. */
+export function verdict(line, isFlagged, t) {
+  if (line.kind === 'noprice') return 'Not judged'
+  if (isFlagged) return fmt.money(line.excess)
+  return `Within ${fmt.tol(t)}`
+}
+
+export function supplierVerdict(s) {
+  return s.count > 0 ? fmt.money(s.total) : 'No claim'
+}
+
+export function supplierNote(s) {
+  return s.count === 0 ? 'Nothing over the tolerance' : s.count === 1 ? 'Claim email, 1 line' : `Claim email, ${s.count} lines`
+}
+
+export function summary(st) {
+  const lines = st.count === 1 ? '1 line' : `${st.count} lines`
+  const sup = st.claimed === 1 ? '1 supplier' : `${st.claimed} suppliers`
+  return `${lines} over ${fmt.tol(st.t)}, in claim emails to ${sup}`
+}
+
+/** Where a line's tick sits on the strip, 0 to 100: 0 to 5% on the first 84, over 5% in the bin. */
+export const AXIS = 84
+export function tickX(line, slot) {
+  const d = deviation(line)
+  if (d !== null && d <= 5) return (d / 5) * AXIS
+  return 89 + slot * 2.5
+}
+export const ruleX = (t) => (t / 5) * AXIS
