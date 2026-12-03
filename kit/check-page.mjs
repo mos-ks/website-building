@@ -289,7 +289,7 @@ for (const [w, h] of [[1440, 900], [1280, 800]]) {
   await page.setViewportSize({ width: w, height: h });
   await page.evaluate(() => window.scrollTo(0, 0));
   const fit = await page.evaluate(HERO_FIT);
-  if (fit && fit.bottom > fit.height) faults.push(`at ${w}x${h} the hero row (${fit.box}) ends at ${fit.bottom}px, ${fit.bottom - fit.height}px below the first screen${fit.tallest ? `; the tallest part is ${fit.tallest}` : ""}. Show the rows that matter at the current setting and one line for the rest, so the headline, the control and its result fit together`);
+  if (fit && fit.bottom > fit.height) faults.push(`at ${w}x${h} the hero row (${fit.box}) ends at ${fit.bottom}px, ${fit.bottom - fit.height}px below the first screen${fit.tallest ? `; the tallest part is ${fit.tallest}` : ""}. Give each row one line and tighten the panel, keep every row that needs action and the grouping, and fold only the rows that need nothing into one line`);
 }
 const wide = [];
 for (let w = 320; w <= 1440; w += 2) {
