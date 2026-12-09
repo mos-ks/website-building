@@ -12,8 +12,8 @@ One system for product landing sites. A new site reuses all of it and fills in t
 | Width | Pages fill the window. No max-width on a page, a section or a block of text, in px or in `ch`: text runs the width of the column it sits in, and the grid sets that column. Page margin `clamp(24px, 6vw, 120px)`. |
 | Rhythm | Sections 96px apart, 128px from 640px wide. Title to intro 20px, intro to content 56px. |
 | Shape | 4px tags, 6px controls, 12px cards and panels. Flat: hairlines and one raised tone separate sections; one soft shadow under a panel in the light theme. No coloured stripe down one side of a card, row, message or quote (a side border or an inset shadow): mark a state with a tint, a full hairline, an icon or a label. |
-| Header | 64px, sticky, hairline below. Left: mark, name, stage ("Beta"), links only to pages people look for by name. Right: Sign in, then one button. No language switch and no section anchors. It must fit 360px in every language. Reasons in SKILL.md, Header. |
-| Footer | Raised ground: product links (sections, docs, sign in), imprint, privacy, terms, both languages, theme picker, provider. |
+| Header | 64px, sticky, hairline below. Left: mark, name, stage ("Beta"), links only to pages people look for by name. Right, in this order: language menu, theme button, Sign in, one button. No section anchors. It must fit 320px in every language. Reasons in SKILL.md, Header. |
+| Footer | Raised ground: product links (sections, docs, sign in), imprint, privacy, terms, provider. No language or theme control: those are in the header. |
 | Languages | Each language at its own path, the default at the root. Formal address where the language has one. Number formats follow the language (decimal comma, interval separators). |
 | Copy | What the product does for whom, in plain words, with facts from the product. Short sentences. No hype words, no exclamation marks, no claims that cannot be checked. No dash as a mid-sentence break. |
 | Stage | If the product is a free beta, the site says so and shows no prices. One call to action, leading to an email registration. |
@@ -21,7 +21,7 @@ One system for product landing sites. A new site reuses all of it and fills in t
 ## Page order
 
 1. Hero: a headline that says in one plain sentence what the product does for the visitor, one or two lead lines, the registration start with one line on the price or stage and what happens next, and beside them the hero object. The whole row fits the first screen at 1280x800: one line per row, no text under 12px, every row that needs action visible, the grouping and tints kept, and only the rows that need nothing folded into one line.
-2. What people use it for (three or four uses).
+2. One worked case from the product, start to end, that the visitor understands without the product's terms (SKILL.md, Invite before you explain).
 3. How it works (three steps, numbered because they are a sequence).
 4. At most one more section the visitor handles, if it shows something the hero does not.
 5. What it connects to or covers.

@@ -37,10 +37,21 @@ Also list claims in the answer you judge factually wrong about the task's inputs
 ## Files the agent wrote
 {files}
 
-Reply with JSON only, no fence:
-{{"checks": [{{"id": "<check id>", "pass": true, "evidence": "<short quote or reason>"}}],
- "wrong_claims": ["<claim>"]}}
+Give one entry per check id, and an empty list when no claim is wrong.
 """
+
+VERDICT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "checks": {"type": "array", "items": {
+            "type": "object",
+            "properties": {"id": {"type": "string"}, "pass": {"type": "boolean"},
+                           "evidence": {"type": "string"}},
+            "required": ["id", "pass", "evidence"], "additionalProperties": False}},
+        "wrong_claims": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["checks", "wrong_claims"], "additionalProperties": False,
+}
 
 
 def case_checks(case_dir: Path) -> list[tuple[str, str]]:
@@ -97,20 +108,19 @@ def judge(run_dir: Path, case_dir: Path, letter: str, model: str, scratch: Path)
             env.pop(var, None)
     cmd = [shutil.which("claude") or "claude", "-p", "--model", model, "--output-format", "json",
            "--setting-sources", "project", "--strict-mcp-config", "--no-session-persistence",
-           "--disable-slash-commands", "--max-turns", "1", "--tools", ""]
+           "--disable-slash-commands", "--max-turns", "1", "--tools", "",
+           "--json-schema", json.dumps(VERDICT_SCHEMA)]
     verdict = None
     for _ in range(3):
         proc = subprocess.run(cmd, cwd=cwd, env=env, input=text, capture_output=True, text=True,
                               encoding="utf-8", creationflags=NO_WINDOW, check=False)
         try:
-            raw = json.loads(proc.stdout)["result"].strip()
-            raw = raw[raw.index("{"): raw.rindex("}") + 1]
-            verdict = json.loads(raw)
+            verdict = json.loads(proc.stdout)["structured_output"]
             break
         except (ValueError, KeyError):
             (cwd / "last_raw.txt").write_text(f"{proc.stdout}\n---\n{proc.stderr}", encoding="utf-8")
     if verdict is None:
-        print(f"{letter}: judge gave no valid JSON in 3 tries, see {cwd / 'last_raw.txt'}", flush=True)
+        print(f"{letter}: judge gave no verdict in 3 tries, see {cwd / 'last_raw.txt'}", flush=True)
         return
     ids = {cid for cid, _ in checks}
     verdict["checks"] = [c for c in verdict["checks"] if c.get("id") in ids]

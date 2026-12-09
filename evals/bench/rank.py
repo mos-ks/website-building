@@ -42,9 +42,17 @@ Weigh, in this order:
 ## Visible text of each page
 {texts}
 
-Reply with JSON only, no fence:
-{{"ranking": ["<best letter>", "..."], "reasons": {{"<letter>": "<one or two sentences>"}}}}
+Rank every page letter once, best first, and give each letter one or two sentences of reasons.
 """
+
+RANKING_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "ranking": {"type": "array", "items": {"type": "string"}},
+        "reasons": {"type": "object", "additionalProperties": {"type": "string"}},
+    },
+    "required": ["ranking", "reasons"], "additionalProperties": False,
+}
 
 
 def judge_env() -> dict:
@@ -84,13 +92,12 @@ def rank_run(case_runs: Path, brief: str, n: int, model: str, seed: int, k: int 
     cmd = [shutil.which("claude") or "claude", "-p", "--model", model, "--output-format", "json",
            "--setting-sources", "project", "--strict-mcp-config", "--no-session-persistence",
            "--disable-slash-commands", "--permission-mode", "dontAsk", "--max-turns", "40",
-           "--allowedTools", "Read", "--tools", "Read"]
+           "--allowedTools", "Read", "--tools", "Read", "--json-schema", json.dumps(RANKING_SCHEMA)]
     for _ in range(3):
         proc = subprocess.run(cmd, cwd=work, env=judge_env(), input=prompt, capture_output=True, text=True,
                               encoding="utf-8", creationflags=NO_WINDOW, check=False)
         try:
-            raw = json.loads(proc.stdout)["result"].strip()
-            verdict = json.loads(raw[raw.index("{"): raw.rindex("}") + 1])
+            verdict = json.loads(proc.stdout)["structured_output"]
             if sorted(verdict["ranking"]) == sorted(letters):
                 return {"run": n, "pass": k, "mapping": mapping, "ranking": [mapping[x] for x in verdict["ranking"]],
                         "reasons": {mapping[k]: v for k, v in verdict.get("reasons", {}).items() if k in mapping}}
